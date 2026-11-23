@@ -28,10 +28,10 @@ export async function generateMetadata({ params }: HomePageProps) {
   const isEn = locale === "en";
 
   const title = isEn
-    ? "SET VinhUni - College of Engineering and Technology"
+    ? "CET VinhUni - College of Engineering and Technology"
     : "Trường Kỹ thuật và Công nghệ - Trường Đại học Vinh";
   const description = isEn
-    ? "Welcome to the School of Engineering and Technology - Vinh University. A prestigious center for high-quality education and research in IT, Automation, and Engineering."
+    ? "Welcome to the College of Engineering and Technology - Vinh University. A prestigious center for high-quality education and research in IT, Automation, and Engineering."
     : "Trường Kỹ thuật và Công nghệ - Trường Đại học Vinh. Nơi đào tạo kỹ sư, cử nhân chất lượng cao các ngành Công nghệ thông tin, Điện tử, Tự động hóa, Ô tô và Công nghệ nhiệt.";
 
   return constructMetadata({

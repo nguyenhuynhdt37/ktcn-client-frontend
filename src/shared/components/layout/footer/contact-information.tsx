@@ -30,7 +30,7 @@ export function ContactInformation({ settings }: { settings?: SiteSettings | nul
     (isEn ? settings?.college_name_en : settings?.college_name_vi) || tCommon("college_name");
   const address = (isEn ? settings?.address_en : settings?.address_vi) || tCommon("school_address");
   const phone = settings?.phone || "0238 3855 452";
-  const email = settings?.email || "vienktcn@vinhuni.edu.vn";
+  const email = settings?.email || "cet@vinhuni.edu.vn";
   const website = settings?.website || "ktcn.itup.io.vn";
   const responsibleOfficer =
     (isEn ? settings?.responsible_officer_en : settings?.responsible_officer_vi) || t("dean_name");

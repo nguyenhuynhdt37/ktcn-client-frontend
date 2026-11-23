@@ -247,9 +247,9 @@
     "view_all": "View details"
   },
   "about": {
-    "hero_alt": "School of Engineering and Technology - Vinh University",
+    "hero_alt": "College of Engineering and Technology - Vinh University",
     "hero_badge": "SCHOOL OF ENGINEERING AND TECHNOLOGY",
-    "hero_heading": "School of Engineering and Technology",
+    "hero_heading": "College of Engineering and Technology",
     "hero_subtext": "Training high-quality human resources, conducting advanced scientific research, and pioneering technological innovation.",
     "hero_cta_programs": "Explore Programs",
     "hero_cta_faculty": "Meet Our Faculty",
@@ -262,20 +262,20 @@
     "breadcrumb_home": "Home",
     "breadcrumb_about": "About Us",
     "overview_heading": "Overview",
-    "overview_p1": "The School of Engineering and Technology (SET) is a training unit under Vinh University, established in 2026 by upgrading the Institute of Engineering and Technology (founded April 2017). The school inherits over 20 years of tradition in training high-quality engineering and technology programs.",
-    "overview_p2": "With a faculty team comprising Professors, Associate Professors, and Doctors with high professional qualifications, modern facilities, and an extensive international cooperation network, SET is the leading prestigious training institution in the North Central region.",
+    "overview_p1": "The College of Engineering and Technology (CET) is a training unit under Vinh University, established in 2026 by upgrading the Institute of Engineering and Technology (founded April 2017). The school inherits over 20 years of tradition in training high-quality engineering and technology programs.",
+    "overview_p2": "With a faculty team comprising Professors, Associate Professors, and Doctors with high professional qualifications, modern facilities, and an extensive international cooperation network, CET is the leading prestigious training institution in the North Central region.",
     "overview_p3": "The school is committed to training high-quality human resources, meeting the needs of digital transformation and Industry 4.0, aiming to become the leading center for engineering and technology training and research in the region.",
-    "overview_img_alt": "Campus of the School of Engineering and Technology",
+    "overview_img_alt": "Campus of the College of Engineering and Technology",
 
     "video_badge": "INTRODUCTION VIDEO",
-    "video_heading": "Explore the School of Engineering and Technology",
-    "video_subtext": "Discover the campus, laboratories and modern learning environment at the School of Engineering and Technology - Vinh University.",
+    "video_heading": "Explore the College of Engineering and Technology",
+    "video_subtext": "Discover the campus, laboratories and modern learning environment at the College of Engineering and Technology - Vinh University.",
     "video_play_label": "Watch introduction video",
-    "video_caption": "Introduction video of the School of Engineering and Technology - Vinh University",
+    "video_caption": "Introduction video of the College of Engineering and Technology - Vinh University",
 
     "timeline_badge": "DEVELOPMENT JOURNEY",
     "timeline_heading": "Key historical milestones",
-    "timeline_subtext": "Looking back at the golden milestones marking the remarkable development of the School of Engineering and Technology.",
+    "timeline_subtext": "Looking back at the golden milestones marking the remarkable development of the College of Engineering and Technology.",
     "timeline_2002_title": "Foundation of ET training",
     "timeline_2002_desc": "Vinh University officially opened and enrolled the first cohort in Information Technology and Electronics - Telecommunications Engineering, laying the historical foundation for the key technology sector.",
     "timeline_2007_title": "Program expansion",
@@ -287,7 +287,7 @@
     "timeline_2023_title": "Education quality accreditation",
     "timeline_2023_desc": "Achieved education quality accreditation standards set by the Ministry of Education and Training, affirming training reputation and quality.",
     "timeline_2026_title": "Upgraded to School of ET",
-    "timeline_2026_desc": "Officially announced the establishment of the School of Engineering and Technology under Vinh University. A historic turning point opening a new era.",
+    "timeline_2026_desc": "Officially announced the establishment of the College of Engineering and Technology under Vinh University. A historic turning point opening a new era.",
 
     "mission_title": "Mission",
     "mission_desc": "To train high-quality human resources in engineering and technology; to conduct advanced research and technology transfer; contributing to the socio-economic development of the North Central region and the country.",
@@ -312,7 +312,7 @@
     "dept_nhiet": "Thermal Engineering Technology",
 
     "org_heading": "Organizational Structure",
-    "org_subtext": "Hierarchical management structure and academic departments under the School of Engineering and Technology.",
+    "org_subtext": "Hierarchical management structure and academic departments under the College of Engineering and Technology.",
     "org_univ": "Vinh University",
     "org_school": "School of Engineering & Technology",
     "org_board": "Board of Deans",
@@ -328,7 +328,7 @@
     "faculty_cta": "Meet All Faculty Members",
     "leader_1_name": "Assoc. Prof. Dr. Nguyen Hoai Son",
     "leader_1_title": "RECTOR",
-    "leader_1_position": "Rector of SET",
+    "leader_1_position": "Rector of CET",
     "leader_1_specialty": "Specialty: Information Technology",
     "leader_2_name": "Dr. Nguyen Van A",
     "leader_2_title": "VICE RECTOR",
@@ -357,7 +357,7 @@
 
     "domestic_partners_badge": "Industry Partners",
     "domestic_partners_heading": "Industry Partnerships",
-    "domestic_partners_desc": "The School of Engineering and Technology has established strategic partnerships with leading corporations and enterprises domestically and internationally to train high-quality human resources and create employment opportunities for students.",
+    "domestic_partners_desc": "The College of Engineering and Technology has established strategic partnerships with leading corporations and enterprises domestically and internationally to train high-quality human resources and create employment opportunities for students.",
 
     "partners_heading": "International Cooperation",
     "partners_desc": "The school has signed MOUs with many international universities and research institutes. Activities: faculty-student exchange, joint research, technology transfer.",
@@ -385,8 +385,8 @@
     "contact_cta_admission": "Learn about Admissions",
     "contact_cta_facebook": "Facebook Fanpage",
 
-    "meta_title": "About - School of Engineering and Technology | Vinh University",
-    "meta_description": "Learn about the School of Engineering and Technology at Vinh University: History, mission, academic programs, faculty, facilities and achievements.",
+    "meta_title": "About - College of Engineering and Technology | Vinh University",
+    "meta_description": "Learn about the College of Engineering and Technology at Vinh University: History, mission, academic programs, faculty, facilities and achievements.",
     "press_heading": "Press Coverage",
     "press_subtext": "Prominent articles and news on official press channels about the school's activities and development.",
     "press_1_title": "Vinh University exchanges cooperation agreement with Waikato University (New Zealand)",
@@ -395,8 +395,8 @@
     "press_4_title": "FPT Education cooperates with Vinh University to develop jobs for students",
     "press_5_title": "Learn to Leap signs cooperation with Vinh University to bring STEM, AI education to all parts of the country",
 
-    "student_life_heading": "SET Student Life",
-    "student_life_subtext": "Discover the dynamic, colorful and creative student campus life at the School of Engineering and Technology.",
+    "student_life_heading": "CET Student Life",
+    "student_life_subtext": "Discover the dynamic, colorful and creative student campus life at the College of Engineering and Technology.",
     "student_life_clubs": "Academic & Innovation Clubs",
     "student_life_gallery": "Campus Gallery"
   }

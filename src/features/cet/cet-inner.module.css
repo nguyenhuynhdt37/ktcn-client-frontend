@@ -13,6 +13,17 @@
   right: -140px;
   top: -200px;
   pointer-events: none;
+  animation: watermarkSpin 120s linear infinite;
+}
+@keyframes watermarkSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .watermark {
+    animation: none;
+  }
 }
 .bandInner {
   position: relative;

@@ -39,9 +39,9 @@ export function AboutStudentLife() {
     { src: "/images/about/activity_itup_1.jpg", title: isEn ? "ITUP club academic award gifts" : "Đại diện CLB IT.UP tặng quà động viên và chúc mừng thành tích học tập xuất sắc" },
     { src: "/images/about/activity_itup_2.jpg", title: isEn ? "ITUP monthly birthday party and activity" : "Buổi sinh hoạt tập thể kết hợp chúc mừng sinh nhật thành viên CLB IT.UP" },
     { src: "/images/about/activity_welcome.jpg", title: isEn ? "Welcoming freshmen at Viện KTCN desk" : "Sinh viên tình nguyện nhiệt tình hướng dẫn tân sinh viên làm thủ tục nhập học Viện KTCN" },
-    { src: "/images/about/activity_team.jpg", title: isEn ? "VinhUni SET student delegates at congress" : "Tập thể đoàn đại biểu sinh viên Viện Kỹ thuật và Công nghệ tại Đại hội" },
-    { src: "/images/about/activity_team_2.jpg", title: isEn ? "Scholarship and support gifts for SET students" : "Nhà trường và Viện KTCN trao quà hỗ trợ học tập cho các sinh viên vượt khó" },
-    { src: "/images/about/activity_predator.jpg", title: isEn ? "VinhUni SET students at Predator Fest event" : "Giảng viên và sinh viên Viện KTCN tham gia trải nghiệm công nghệ tại sự kiện Predator Fest" },
+    { src: "/images/about/activity_team.jpg", title: isEn ? "VinhUni CET student delegates at congress" : "Tập thể đoàn đại biểu sinh viên Viện Kỹ thuật và Công nghệ tại Đại hội" },
+    { src: "/images/about/activity_team_2.jpg", title: isEn ? "Scholarship and support gifts for CET students" : "Nhà trường và Viện KTCN trao quà hỗ trợ học tập cho các sinh viên vượt khó" },
+    { src: "/images/about/activity_predator.jpg", title: isEn ? "VinhUni CET students at Predator Fest event" : "Giảng viên và sinh viên Viện KTCN tham gia trải nghiệm công nghệ tại sự kiện Predator Fest" },
   ];
 
   // Lightbox Modal States

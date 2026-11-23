@@ -74,11 +74,11 @@ export function constructMetadata(options: MetadataOptions): Metadata {
 
   // Format Title
   const siteName = isEn 
-    ? "SET VinhUni - College of Engineering and Technology" 
+    ? "CET VinhUni - College of Engineering and Technology" 
     : "Trường Kỹ thuật và Công nghệ - Trường Đại học Vinh";
   
   const titleFormatted = options.slug 
-    ? `${options.title} | ${isEn ? "SET VinhUni" : "Trường Kỹ thuật và Công nghệ"}`
+    ? `${options.title} | ${isEn ? "CET VinhUni" : "Trường Kỹ thuật và Công nghệ"}`
     : options.title;
 
   const description = options.description;
@@ -166,7 +166,7 @@ export function constructMetadata(options: MetadataOptions): Metadata {
   return {
     title: {
       default: titleFormatted,
-      template: `%s | ${isEn ? "SET VinhUni" : "Trường Kỹ thuật và Công nghệ - Trường Đại học Vinh"}`,
+      template: `%s | ${isEn ? "CET VinhUni" : "Trường Kỹ thuật và Công nghệ - Trường Đại học Vinh"}`,
     },
     description: description,
     keywords: keywords,
@@ -238,8 +238,8 @@ export function buildWebSiteSchema(locale: string = "vi") {
     "@id": `${BASE_URL}/${locale}#website`,
     "name": isEn ? "College of Engineering and Technology - Vinh University" : "Trường Kỹ thuật và Công nghệ - Trường Đại học Vinh",
     "alternateName": isEn 
-      ? ["SET VinhUni", "College of Engineering and Technology"]
-      : ["Trường Kỹ thuật và Công nghệ - Trường Đại học Vinh", "Trường Kỹ thuật và Công nghệ", "SET VinhUni"],
+      ? ["CET VinhUni", "College of Engineering and Technology"]
+      : ["Trường Kỹ thuật và Công nghệ - Trường Đại học Vinh", "Trường Kỹ thuật và Công nghệ", "CET VinhUni"],
     "url": BASE_URL,
     "potentialAction": {
       "@type": "SearchAction",
@@ -260,7 +260,7 @@ export function buildOrganizationSchema(locale: string = "vi") {
     "@type": "EducationalOrganization",
     "@id": `${BASE_URL}/${locale}#organization`,
     "name": isEn ? "College of Engineering and Technology - Vinh University" : "Trường Kỹ thuật và Công nghệ - Trường Đại học Vinh",
-    "alternateName": ["SET VinhUni", "Trường Kỹ thuật và Công nghệ", "Viện Kỹ thuật và Công nghệ Trường Đại học Vinh"],
+    "alternateName": ["CET VinhUni", "Trường Kỹ thuật và Công nghệ", "Viện Kỹ thuật và Công nghệ Trường Đại học Vinh"],
     "url": `${BASE_URL}/${locale}`,
     "logo": {
       "@type": "ImageObject",
@@ -278,7 +278,7 @@ export function buildOrganizationSchema(locale: string = "vi") {
       "addressCountry": "VN"
     },
     "telephone": "0238 3855 452",
-    "email": "vienktcn@vinhuni.edu.vn",
+    "email": "cet@vinhuni.edu.vn",
     "sameAs": [
       "https://www.facebook.com/itup.binhdanhocvuso.dhv/",
       "https://vinhuni.edu.vn"

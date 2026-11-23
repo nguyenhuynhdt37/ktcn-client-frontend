@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { StaffItem } from "../types/lecturer.types";
 import { SafeImage } from "@/shared/components/ui/safe-image";
 import { Link } from "@/i18n/routing";
@@ -11,18 +12,19 @@ interface StaffHeroProps {
 
 export function StaffHero({ staff, displayName, credentials }: StaffHeroProps) {
   return (
-    <section className="relative isolate overflow-hidden bg-brand-blue text-white" style={{ backgroundColor: "#1b4965" }}>
-      {/* Background Image */}
-      <SafeImage
-        src="/images/about/set-it.jpg"
-        alt="Không gian học tập tại Trường Kỹ thuật và Công nghệ"
-        fill
-        priority
-        className="object-cover"
-        sizes="100vw"
+    <section
+      className="relative isolate overflow-hidden text-white"
+      // Same band as the other CET pages: theme gradient + a slowly turning emblem watermark.
+      style={{ background: "linear-gradient(110deg, var(--color-brand-blue), var(--color-brand-darkred) 60%, var(--color-brand-red))" }}
+    >
+      <Image
+        src="/images/cet-emblem.png"
+        alt=""
+        aria-hidden="true"
+        width={640}
+        height={640}
+        className="pointer-events-none absolute -top-28 -right-24 z-10 size-[420px] animate-[spin_120s_linear_infinite] object-contain opacity-[0.09] motion-reduce:animate-none sm:size-[560px]"
       />
-      {/* Deep overlay */}
-      <div className="absolute inset-0 bg-gradient-to-b from-brand-blue/80 via-brand-blue/90 to-brand-blue z-10" />
 
       {/* Container */}
       <div className="site-container relative z-20 grid min-h-[46dvh] items-end gap-7 py-10 sm:grid-cols-[220px_1fr] sm:py-14">

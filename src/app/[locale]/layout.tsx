@@ -32,10 +32,10 @@ export async function generateMetadata({
   const isEn = locale === "en";
 
   const title = isEn
-    ? "SET VinhUni - College of Engineering and Technology"
+    ? "CET VinhUni - College of Engineering and Technology"
     : "Trường Kỹ thuật và Công nghệ - Trường Đại học Vinh";
   const description = isEn
-    ? "Welcome to the School of Engineering and Technology - Vinh University. A prestigious center for high-quality education and research in IT, Automation, and Engineering."
+    ? "Welcome to the College of Engineering and Technology - Vinh University. A prestigious center for high-quality education and research in IT, Automation, and Engineering."
     : "Trường Kỹ thuật và Công nghệ - Trường Đại học Vinh. Nơi đào tạo kỹ sư, cử nhân chất lượng cao các ngành Công nghệ thông tin, Điện tử, Tự động hóa, Ô tô và Công nghệ nhiệt.";
 
   return constructMetadata({
@@ -224,7 +224,7 @@ export default async function RootLayout({
             </p>
 
             <div className="text-xs text-slate-400 border-t border-slate-100 pt-4 flex justify-between items-center">
-              <span>SET Vinh University</span>
+              <span>CET Vinh University</span>
               <a 
                 href={isEn ? "/vi" : "/en"} 
                 className="text-red-600 hover:text-red-700 font-semibold transition-colors"

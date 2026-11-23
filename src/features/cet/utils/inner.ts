@@ -187,7 +187,7 @@ const PROPER_NOUNS: string[] = [
   "Samsung",
   "Viettel",
   "Institute of Engineering and Technology",
-  "School of Engineering and Technology",
+  "College of Engineering and Technology",
   "Vinh University",
   "University of Vinh",
   "Vietnam",

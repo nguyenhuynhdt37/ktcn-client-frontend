@@ -10,6 +10,15 @@
   --cet-gold: #b8893b;
   --cet-foot: #6e1521;
   --cet-foot-dark: #5a0f1a;
+  /* Pages that still use the shared brand utilities (staff profiles, programmes...) follow the picker. */
+  --color-brand-blue: var(--cet-dark);
+  --color-brand-blue-light: color-mix(in srgb, var(--cet) 8%, transparent);
+  --color-brand-red: var(--cet-light);
+  --color-brand-darkred: var(--cet);
+  --color-brand-darkred-dark: var(--cet-dark);
+  --color-primary: var(--cet);
+  --color-primary-hover: var(--cet-dark);
+  --color-secondary: var(--cet-dark);
   min-height: 100vh;
   background: var(--cet-paper);
   color: var(--cet-ink);
@@ -329,6 +338,17 @@
   right: -140px;
   top: -120px;
   pointer-events: none;
+  animation: watermarkSpin 120s linear infinite;
+}
+@keyframes watermarkSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .watermark {
+    animation: none;
+  }
 }
 .heroGrid {
   position: relative;
