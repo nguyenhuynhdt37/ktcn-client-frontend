@@ -66,6 +66,8 @@ import { CetHeader } from "@/features/cet/components/CetHeader";
 import { CetFooter } from "@/features/cet/components/CetFooter";
 import { CetTheme } from "@/features/cet/components/CetTheme";
 import type { PortalDepartment } from "@/features/department/types/department.types";
+import { getPublishedChrome } from "@/features/chrome/service";
+import { buildFooterNavigationColumns } from "@/features/setting/utils/layout-data";
 
 // Helper chuyển tiếng Việt có dấu thành không dấu, thay khoảng trắng bằng gạch ngang
 function toSlug(str: string): string {
@@ -127,6 +129,10 @@ export default async function RootLayout({
 
   // Cấu hình static rendering locale
   setRequestLocale(locale);
+
+  const publishedChromeRequest = process.env.FRONTEND_THEME === "cet-v2"
+    ? getPublishedChrome()
+    : Promise.resolve({ header: null, footer: null });
 
   // Load dictionary cho Client Components
   const messages = await getMessages();
@@ -245,6 +251,9 @@ export default async function RootLayout({
     resolveMenuTreeSlugs(footerMenu.items, articles);
   }
 
+  const publishedChrome = await publishedChromeRequest;
+  const footerNavigation = buildFooterNavigationColumns(footerMenu, locale);
+
   // Centralized Organization & WebSite JSON-LD Schemas
   const orgSchema = buildOrganizationSchema(locale);
   const webSiteSchema = buildWebSiteSchema(locale);
@@ -296,10 +305,10 @@ export default async function RootLayout({
             {process.env.FRONTEND_THEME === "cet-v2" ? (
               <CetTheme locale={locale}>
                 <Suspense fallback={null}>
-                  <CetHeader menu={headerMenu} settings={siteSettings} locale={locale} />
+                  <CetHeader menu={headerMenu} settings={siteSettings} locale={locale} layout={publishedChrome.header} />
                 </Suspense>
                 <main id="cet-main">{children}</main>
-                <CetFooter settings={siteSettings} departments={cetFaculties} locale={locale} />
+                <CetFooter settings={siteSettings} departments={cetFaculties} navigation={footerNavigation} locale={locale} layout={publishedChrome.footer} />
                 <PushNotificationManager />
                 <ChatWidget />
               </CetTheme>

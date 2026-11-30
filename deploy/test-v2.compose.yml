@@ -10,6 +10,7 @@ services:
       - "13003:3000"
     environment:
       FRONTEND_THEME: cet-v2
+      BUILDER_PREVIEW_ADMIN_ORIGINS: ${BUILDER_PREVIEW_ADMIN_ORIGINS:-}
       API_URL: http://ktcn-test-backend-1:8000
       NEXT_PUBLIC_API_URL: https://test-v2-ktcn.itup.io.vn
       NEXT_PUBLIC_SITE_URL: https://test-v2-ktcn.itup.io.vn

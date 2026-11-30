@@ -3,11 +3,25 @@ import type { NextRequest } from "next/server";
 import createMiddleware from "next-intl/middleware";
 import { routing } from "./i18n/routing";
 import { buildCspReportOnlyHeader } from "./shared/lib/security";
+import { parsePreviewOrigins } from "./features/chrome/preview-protocol";
 
 const intlMiddleware = createMiddleware(routing);
 
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
+  if (pathname === "/builder-preview" || pathname === "/builder-preview/") {
+    const origins = parsePreviewOrigins(process.env.BUILDER_PREVIEW_ADMIN_ORIGINS, process.env.NODE_ENV);
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.set("x-preview-locale", request.nextUrl.searchParams.get("locale") === "en" ? "en" : "vi");
+    const response = origins.length ? NextResponse.next({request:{headers:requestHeaders}}) : new NextResponse(null, {status:404});
+    response.headers.delete("X-Frame-Options");
+    response.headers.set("Content-Security-Policy", `frame-ancestors ${origins.length ? origins.join(" ") : "'none'"}`);
+    response.headers.set("Cache-Control", "private, no-store");
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+    response.headers.set("X-Content-Type-Options", "nosniff");
+    response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+    return response;
+  }
 
   // Xử lý chuyển hướng từ đường dẫn cũ /tin-tuc sang cấu trúc mới /tim-kiem và /[slug] để tương thích ngược
   const tinTucPattern = /^\/(vi|en)?\/?tin-tuc(\/.*)?$/;

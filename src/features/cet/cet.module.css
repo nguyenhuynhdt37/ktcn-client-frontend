@@ -178,6 +178,20 @@
   gap: 0.75rem;
   min-width: 0;
 }
+.customChrome .brand > div,
+.customChrome .brandbar > .container > *,
+.customChrome .contacts > *,
+.customChrome .topLinks > *,
+.customChrome .footerGrid > div,
+.customChrome .menuList > li {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.customChrome .topLinks,
+.customChrome .contacts {
+  flex-wrap: wrap;
+}
 .brand img {
   flex: 0 0 auto;
   width: 64px;
@@ -750,6 +764,9 @@
   text-align: center;
   font-size: 0.82rem;
   padding: 1rem 4rem;
+}
+.customChrome .footerBottom {
+  overflow-wrap: anywhere;
 }
 .themePicker {
   position: fixed;

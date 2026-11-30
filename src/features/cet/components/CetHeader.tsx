@@ -1,10 +1,9 @@
 "use client";
 
-import { useState, useRef, useEffect, type FormEvent } from "react";
+import { Children, Fragment, useState, useRef, useEffect, type FormEvent } from "react";
 import { useRouter, usePathname } from "@/i18n/routing";
 import { useSearchParams, useParams } from "next/navigation";
-import { Home, Search, Phone, Mail, Menu, X, ChevronDown } from "lucide-react";
-import Image from "next/image";
+import { Home, Menu, X, ChevronDown } from "lucide-react";
 import type {
   PortalMenuTreeResponse,
   PortalMenuItemTreeNode,
@@ -15,6 +14,12 @@ import { getLocalizedField } from "@/features/article/utils/map-article";
 import { CetLink } from "./CetLink";
 import { languageSwitchTarget } from "../utils/links";
 import styles from "../cet.module.css";
+import { defaultLayouts, isCustomLayout } from "@/features/chrome/defaults";
+import { validLayout, type ChromeLayout, type ChromeBlock } from "@/features/chrome/schema";
+import { blockRegistry, ChromeSearch, type ChromeBlockContext } from "@/features/chrome/blocks";
+import { renderChromeBlock } from "@/features/chrome/rendering";
+import { rowStyle } from "@/features/chrome/styles";
+import chromeStyles from "@/features/chrome/visibility.module.css";
 
 function MenuEntry({ item, locale }: { item: PortalMenuItemTreeNode; locale: string }) {
   const children = item.children?.filter((child) => child.is_visible) ?? [];
@@ -87,7 +92,11 @@ export function CetHeader({
   menu,
   settings,
   locale,
+  layout,
+  preview = false,
 }: {
+  layout?: ChromeLayout | null;
+  preview?: boolean;
   menu: PortalMenuTreeResponse | null;
   settings: SiteSettings | null;
   locale: string;
@@ -105,10 +114,21 @@ export function CetHeader({
     setOpen(false);
   }
   const isEn = locale === "en";
-  const name = (
-    (isEn ? settings?.college_name_en : settings?.college_name_vi) ||
-    (isEn ? "COLLEGE OF ENGINEERING AND TECHNOLOGY" : "TRƯỜNG KỸ THUẬT VÀ CÔNG NGHỆ")
-  ).replace(/\s*[-–,]\s*(Trường Đại học Vinh|Vinh University)$/i, "");
+  const config = validLayout(layout, "header") ?? defaultLayouts.header;
+  const custom = isCustomLayout(config);
+  const searchBlock = config.rows
+    .flatMap((row) => row.zones.flatMap((zone) => zone.blocks))
+    .find((block) => block.type === "search");
+  const navigationBlock = config.rows
+    .flatMap((row) => row.zones.flatMap((zone) => zone.blocks))
+    .find((block) => block.type === "navigation");
+  const brandbar = config.rows.find((row) => row.kind === "brandbar");
+  const customBrandbar = Boolean(
+    brandbar?.zones[1].blocks.some((block) => block.type !== "search" || !navigationBlock),
+  );
+  const actionsSearch =
+    customBrandbar &&
+    brandbar?.zones.some((zone) => zone.blocks.some((block) => block.type === "search"));
   const items = menu?.items.filter((item) => item.is_visible) ?? [];
   // Each dropdown is a native <details>, which never closes by itself. Keep one branch open at a
   // time and close everything on an outside click, focus leaving nav, or navigation.
@@ -164,7 +184,7 @@ export function CetHeader({
       root.removeEventListener("focusout", onFocusOut);
       document.removeEventListener("pointerdown", onPointerDown);
     };
-  }, []);
+  }, [navigationBlock?.id]);
   useEffect(() => {
     nav.current?.querySelectorAll<HTMLDetailsElement>("details[open]").forEach((details) => {
       details.open = false;
@@ -173,11 +193,13 @@ export function CetHeader({
   }, [pathname]);
   function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (preview) return;
     const value = String(new FormData(event.currentTarget).get("search") ?? "").trim();
     router.push({ pathname: "/tin-tuc", query: value ? { q: value } : {} });
     setOpen(false);
   }
   function switchLanguage(next: "vi" | "en") {
+    if (preview) return;
     if (next === locale) return;
     router.replace(
       languageSwitchTarget(
@@ -188,190 +210,214 @@ export function CetHeader({
       { locale: next },
     );
   }
-  const searchForm = (
-    <form className={styles.search} role="search" onSubmit={search}>
-      <input
-        name="search"
-        type="search"
-        placeholder={isEn ? "Search news, announcements…" : "Tìm kiếm tin tức, thông báo…"}
-        aria-label={isEn ? "Search news" : "Tìm kiếm tin tức"}
-      />
-      <button type="submit" aria-label={isEn ? "Search" : "Tìm kiếm"}>
-        <Search size={19} />
-      </button>
-    </form>
-  );
+  const ctx: ChromeBlockContext = {
+    locale,
+    slot: "header",
+    settings,
+    onSearch: search,
+    onLanguage: switchLanguage,
+    renderNavigation,
+  };
+  function renderNavigation(block: ChromeBlock) {
+    return (
+      <>
+        {block.show_home && (
+          <li className={styles.homeNav}>
+            <CetLink
+              className={styles.navLink}
+              href="/"
+              locale={locale}
+              aria-label={isEn ? "Home" : "Trang chủ"}
+            >
+              <Home size={18} />
+            </CetLink>
+          </li>
+        )}
+        {items.map((item) => (
+          <li key={item.id}>
+            <MenuEntry item={item} locale={locale} />
+          </li>
+        ))}
+        {!items.length && (
+          <li>
+            <CetLink className={styles.navLink} href="/tin-tuc" locale={locale}>
+              {isEn ? "News" : "Tin tức"}
+            </CetLink>
+          </li>
+        )}
+        {block.show_contact_link && (
+          <li>
+            <a className={styles.navLink} href="#lien-he">
+              {isEn ? "Contact" : "Liên hệ"}
+            </a>
+          </li>
+        )}
+      </>
+    );
+  }
+  function renderNavbar(row: ChromeLayout["rows"][number]) {
+    const blocks = row.zones[0].blocks;
+    const navigation = blocks.find((block) => block.type === "navigation");
+    const list = (
+      <ul
+        className={styles.menuList}
+        onClick={(event) => {
+          if ((event.target as HTMLElement).closest("a")) setOpen(false);
+        }}
+      >
+        {blocks.map((block) =>
+          block.type === "navigation" ? (
+            <Fragment key={block.id}>
+              {Children.toArray(renderNavigation(block).props.children).map((item, index) => (
+                <Fragment key={index}>
+                  {renderChromeBlock(block, item, preview, false, true)}
+                </Fragment>
+              ))}
+            </Fragment>
+          ) : (
+            <li key={block.id}>
+              {renderChromeBlock(block, blockRegistry[block.type](block, ctx, row), preview)}
+            </li>
+          ),
+        )}
+      </ul>
+    );
+    return (
+      <div className={styles.container}>
+        {navigation &&
+          renderChromeBlock(
+            navigation,
+            <div className={styles.mobileNav}>
+              {navigation.show_home && (
+                <CetLink href="/" locale={locale}>
+                  <Home size={18} aria-hidden="true" />
+                  {isEn ? "Home" : "Trang chủ"}
+                </CetLink>
+              )}
+              <button
+                ref={mobileToggleRef}
+                type="button"
+                aria-label={isEn ? "Toggle menu" : "Mở menu"}
+                aria-expanded={open}
+                aria-controls="cet-navigation"
+                onClick={() => setOpen(!open)}
+              >
+                {open ? <X size={24} /> : <Menu size={24} />}
+              </button>
+            </div>,
+            preview,
+          )}
+        {navigation ? (
+          <div
+            id="cet-navigation"
+            className={`${styles.navigation} ${open ? styles.navigationOpen : ""}${navigation.hidden_mobile ? ` ${chromeStyles.navigationWithoutMobile}` : ""}${navigation.hidden_tablet ? ` ${chromeStyles.navigationWithoutTablet}` : ""}`}
+          >
+            {list}
+            {searchBlock &&
+              renderChromeBlock(
+                searchBlock,
+                <div
+                  className={`${styles.mobileSearch}${actionsSearch ? ` ${chromeStyles.mobileActionsSearch}` : ""}`}
+                >
+                  {ChromeSearch({ block: searchBlock, ctx })}
+                </div>,
+                preview,
+              )}
+          </div>
+        ) : (
+          list
+        )}
+      </div>
+    );
+  }
+  const renderRow = (row: ChromeLayout["rows"][number]) => {
+    if (row.kind === "navbar")
+      return (
+        <nav
+          key={row.id}
+          ref={nav}
+          className={`${styles.mainnav}${custom ? ` ${styles.customChrome}` : ""}`}
+          style={rowStyle(row)}
+          aria-label={isEn ? "Main navigation" : "Điều hướng chính"}
+          onKeyDown={(event) => {
+            if (event.key === "Escape" && open) {
+              setOpen(false);
+              mobileToggleRef.current?.focus();
+            }
+          }}
+        >
+          {renderNavbar(row)}
+        </nav>
+      );
+    return (
+      <div
+        key={row.id}
+        className={`${row.kind === "topbar" ? styles.topbar : styles.brandbar}${row.kind === "brandbar" && customBrandbar ? ` ${chromeStyles.brandLayout}` : ""}${row.color !== null ? ` ${chromeStyles.rowColor}` : ""}`}
+        style={rowStyle(row)}
+      >
+        <div className={styles.container}>
+          {row.zones.map((zone, index) => {
+            const hiddenOnMobile = zone.blocks.every(
+              (block) => block.hidden_mobile || (block.type === "search" && navigationBlock),
+            );
+            const blocks = zone.blocks.map((block) => {
+              const content = renderChromeBlock(
+                block,
+                blockRegistry[block.type](block, ctx, row),
+                preview,
+                row.kind === "topbar" && block.type === "link",
+              );
+              return row.kind === "brandbar" && block.type === "search" && navigationBlock ? (
+                <div
+                  key={block.id}
+                  className={`${styles.desktopSearch}${actionsSearch ? ` ${chromeStyles.actionsSearch}` : ""}${index === 1 && zone.blocks.length === 1 && !row.zones[0].blocks.length ? ` ${chromeStyles.brandEnd}` : ""}`}
+                >
+                  {content}
+                </div>
+              ) : (
+                content
+              );
+            });
+            if (row.kind === "topbar")
+              return (
+                <div key={zone.id} className={index === 0 ? styles.contacts : styles.topLinks}>
+                  {blocks}
+                </div>
+              );
+            if (!blocks.length) return null;
+            if (blocks.length > 1)
+              return (
+                <div
+                  key={zone.id}
+                  className={`${chromeStyles.brandGroup}${index === 1 ? ` ${chromeStyles.brandEnd}` : ""}${hiddenOnMobile ? ` ${chromeStyles.hiddenMobile}` : ""}`}
+                >
+                  {blocks}
+                </div>
+              );
+            if (index === 1 && !(zone.blocks[0].type === "search" && navigationBlock))
+              return (
+                <div
+                  key={zone.id}
+                  className={`${chromeStyles.brandEnd}${hiddenOnMobile ? ` ${chromeStyles.hiddenMobile}` : ""}`}
+                >
+                  {blocks}
+                </div>
+              );
+            return <Fragment key={zone.id}>{blocks}</Fragment>;
+          })}
+        </div>
+      </div>
+    );
+  };
   return (
     <>
-      <header id="cet-top">
+      <header id="cet-top" className={custom ? styles.customChrome : undefined}>
         <a className={styles.skipLink} href="#cet-main">
           {isEn ? "Skip to content" : "Đến nội dung chính"}
         </a>
-        <div className={styles.topbar}>
-          <div className={styles.container}>
-            <div className={styles.contacts}>
-              {settings?.phone && (
-                <a href={`tel:${settings.phone.replace(/[^+\d]/g, "")}`}>
-                  <Phone size={13} aria-hidden="true" />
-                  {settings.phone}
-                </a>
-              )}
-              {settings?.email && (
-                <a className={styles.topEmail} href={`mailto:${settings.email}`}>
-                  <Mail size={13} aria-hidden="true" />
-                  {settings.email}
-                </a>
-              )}
-            </div>
-            <div className={styles.topLinks}>
-              <a href="https://vinhuni.edu.vn/" target="_blank" rel="noopener noreferrer">
-                <Image
-                  className={styles.topLogo}
-                  src="/images/logo-192.png"
-                  width={22}
-                  height={22}
-                  alt=""
-                  aria-hidden="true"
-                />
-                {isEn ? "Vinh University" : "Trường Đại học Vinh"}
-              </a>
-              <a
-                className={styles.topEmail}
-                href="https://outlook.office.com/"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {isEn ? "Webmail" : "Thư điện tử"}
-              </a>
-              <div
-                className={styles.languages}
-                role="group"
-                aria-label={isEn ? "Language" : "Ngôn ngữ"}
-              >
-                <button
-                  type="button"
-                  aria-label="Tiếng Việt"
-                  aria-pressed={!isEn}
-                  onClick={() => switchLanguage("vi")}
-                >
-                  <span className={styles.flagVi} aria-hidden="true">
-                    ★
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  aria-label="English"
-                  aria-pressed={isEn}
-                  onClick={() => switchLanguage("en")}
-                >
-                  <svg
-                    className={styles.flagEn}
-                    viewBox="0 0 60 40"
-                    aria-hidden="true"
-                    focusable="false"
-                  >
-                    <rect width="60" height="40" fill="#012169" />
-                    <path d="M0 0 60 40M60 0 0 40" stroke="#fff" strokeWidth="8" />
-                    <path d="M0 0 60 40M60 0 0 40" stroke="#c8102e" strokeWidth="3" />
-                    <path d="M30 0v40M0 20h60" stroke="#fff" strokeWidth="13" />
-                    <path d="M30 0v40M0 20h60" stroke="#c8102e" strokeWidth="8" />
-                  </svg>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div className={styles.brandbar}>
-          <div className={styles.container}>
-            <CetLink className={styles.brand} href="/" locale={locale}>
-              <Image
-                src="/images/cet-emblem.png"
-                width={84}
-                height={84}
-                alt={isEn ? "College emblem" : "Biểu trưng Trường Kỹ thuật và Công nghệ"}
-                priority
-              />
-              <div>
-                <div className={styles.university}>
-                  {isEn ? "VINH UNIVERSITY" : "TRƯỜNG ĐẠI HỌC VINH"}
-                </div>
-                <div className={styles.college}>{name}</div>
-              </div>
-            </CetLink>
-            <div className={styles.desktopSearch}>{searchForm}</div>
-          </div>
-        </div>
+        {config.rows.filter((row) => row.kind !== "navbar").map(renderRow)}
       </header>
-      <nav
-        ref={nav}
-        className={styles.mainnav}
-        aria-label={isEn ? "Main navigation" : "Điều hướng chính"}
-        onKeyDown={(event) => {
-          if (event.key === "Escape" && open) {
-            setOpen(false);
-            mobileToggleRef.current?.focus();
-          }
-        }}
-      >
-        <div className={styles.container}>
-          <div className={styles.mobileNav}>
-            <CetLink href="/" locale={locale}>
-              <Home size={18} aria-hidden="true" />
-              {isEn ? "Home" : "Trang chủ"}
-            </CetLink>
-            <button
-              ref={mobileToggleRef}
-              type="button"
-              aria-label={isEn ? "Toggle menu" : "Mở menu"}
-              aria-expanded={open}
-              aria-controls="cet-navigation"
-              onClick={() => setOpen(!open)}
-            >
-              {open ? <X size={24} /> : <Menu size={24} />}
-            </button>
-          </div>
-          <div
-            id="cet-navigation"
-            className={`${styles.navigation} ${open ? styles.navigationOpen : ""}`}
-          >
-            <ul
-              className={styles.menuList}
-              onClick={(event) => {
-                if ((event.target as HTMLElement).closest("a")) setOpen(false);
-              }}
-            >
-              <li className={styles.homeNav}>
-                <CetLink
-                  className={styles.navLink}
-                  href="/"
-                  locale={locale}
-                  aria-label={isEn ? "Home" : "Trang chủ"}
-                >
-                  <Home size={18} />
-                </CetLink>
-              </li>
-              {items.map((item) => (
-                <li key={item.id}>
-                  <MenuEntry item={item} locale={locale} />
-                </li>
-              ))}
-              {!items.length && (
-                <li>
-                  <CetLink className={styles.navLink} href="/tin-tuc" locale={locale}>
-                    {isEn ? "News" : "Tin tức"}
-                  </CetLink>
-                </li>
-              )}
-              <li>
-                <a className={styles.navLink} href="#lien-he">
-                  {isEn ? "Contact" : "Liên hệ"}
-                </a>
-              </li>
-            </ul>
-            <div className={styles.mobileSearch}>{searchForm}</div>
-          </div>
-        </div>
-      </nav>
+      {config.rows.filter((row) => row.kind === "navbar").map(renderRow)}
     </>
   );
 }

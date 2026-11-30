@@ -9,6 +9,7 @@ const CACHE_TAGS = [
   "articles",
   "categories",
   "site-settings",
+  "site-chrome",
   "documents",
   "departments",
   "staff-directory",

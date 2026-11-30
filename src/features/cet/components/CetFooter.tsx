@@ -1,140 +1,86 @@
-import { MapPin, Phone, Mail, Globe, ChevronRight, Facebook } from "lucide-react";
+import { Fragment } from "react";
 import type { SiteSettings } from "@/features/setting/types/setting.types";
 import type { PortalDepartment } from "@/features/department/types/department.types";
-import { CetLink } from "./CetLink";
+import type { FooterNavigationColumn } from "@/features/setting/components/FooterContent";
+import { defaultLayouts, isCustomLayout } from "@/features/chrome/defaults";
+import { validLayout, type ChromeLayout } from "@/features/chrome/schema";
+import { blockRegistry } from "@/features/chrome/blocks";
+import { renderChromeBlock } from "@/features/chrome/rendering";
+import { rowStyle, columnStyle } from "@/features/chrome/styles";
+import chromeStyles from "@/features/chrome/visibility.module.css";
 import styles from "../cet.module.css";
 
 export function CetFooter({
   settings,
   departments,
+  navigation = [],
   locale,
+  layout,
+  preview = false,
 }: {
+  layout?: ChromeLayout | null;
+  preview?: boolean;
   settings: SiteSettings | null;
   departments: PortalDepartment[];
+  navigation?: FooterNavigationColumn[];
   locale: string;
 }) {
-  const isEn = locale === "en";
-  const name =
-    (isEn ? settings?.college_name_en : settings?.college_name_vi) ||
-    (isEn ? "College of Engineering and Technology" : "Trường Kỹ thuật và Công nghệ");
-  const address = isEn ? settings?.address_en : settings?.address_vi;
-  const seenLinks = new Set(["vinhuni.edu.vn"]);
-  const links = [...(settings?.quick_links ?? []), ...(settings?.external_links ?? [])]
-    .filter((link) => {
-      const key = link.href
-        .trim()
-        .replace(/^https?:\/\/(?:www\.)?/i, "")
-        .replace(/\/$/, "");
-      if (!key || seenLinks.has(key)) return false;
-      seenLinks.add(key);
-      return true;
-    })
-    .slice(0, 2);
+  const config = validLayout(layout, "footer");
+  const custom = config && isCustomLayout(config);
+  const ctx = {
+    locale,
+    slot: "footer" as const,
+    settings,
+    departments,
+    navigation,
+    preview,
+  };
   return (
-    <footer className={styles.footer} id="lien-he">
-      <div className={`${styles.container} ${styles.footerGrid}`}>
-        <div>
-          <h2>{name}</h2>
-          <ul className={styles.contactList}>
-            {address && (
-              <li>
-                <MapPin size={17} aria-hidden="true" />
-                <span>{address}</span>
-              </li>
-            )}
-            {settings?.phone && (
-              <li>
-                <Phone size={17} aria-hidden="true" />
-                <a href={`tel:${settings.phone.replace(/[^+\d]/g, "")}`}>{settings.phone}</a>
-              </li>
-            )}
-            {settings?.email && (
-              <li>
-                <Mail size={17} aria-hidden="true" />
-                <a href={`mailto:${settings.email}`}>{settings.email}</a>
-              </li>
-            )}
-            {settings?.website && (
-              <li>
-                <Globe size={17} aria-hidden="true" />
-                <CetLink
-                  href={
-                    /^https?:\/\//.test(settings.website)
-                      ? settings.website
-                      : `https://${settings.website}`
-                  }
-                  locale={locale}
-                >
-                  {settings.website.replace(/^https?:\/\//, "").replace(/\/$/, "")}
-                </CetLink>
-              </li>
-            )}
-            {settings?.facebook_url && (
-              <li>
-                <Facebook size={17} aria-hidden="true" />
-                <CetLink href={settings.facebook_url} locale={locale} target="_blank">
-                  {isEn ? "College Facebook" : "Facebook của Trường"}
-                </CetLink>
-              </li>
-            )}
-          </ul>
-        </div>
-        <div>
-          <h2>{isEn ? "Organisation" : "Cơ cấu tổ chức"}</h2>
-          <ul className={styles.footerLinks}>
-            {departments.map((item) => (
-              <li key={item.id}>
-                <ChevronRight size={13} aria-hidden="true" />
-                <CetLink href={`/khoa/${item.slug}`} locale={locale}>
-                  {item.name}
-                </CetLink>
-              </li>
+    <footer className={`${styles.footer}${custom ? ` ${styles.customChrome}` : ""}`} id="lien-he">
+      {(config ?? defaultLayouts.footer).rows.map((row) => {
+        const renderBlocks = (blocks: ChromeLayout["rows"][number]["zones"][number]["blocks"]) =>
+          blocks.map((block) =>
+            renderChromeBlock(block, blockRegistry[block.type](block, ctx, row), preview),
+          );
+        if (row.kind === "bottom")
+          return (
+            <div
+              key={row.id}
+              className={`${styles.footerBottom}${row.color !== null ? ` ${chromeStyles.rowColor}` : ""}`}
+              style={rowStyle(row)}
+            >
+              {renderBlocks(row.zones[0].blocks)}
+            </div>
+          );
+        const customColumns = columnStyle(row);
+        const changedCount = row.zones.length !== 3;
+        const bandStyle = rowStyle(row);
+        const gridStyle = {
+          ...customColumns,
+          ...(row.padding_y !== null ? { paddingBlock: 0 } : {}),
+        };
+        const columns = (
+          <div
+            className={`${styles.container} ${styles.footerGrid}${customColumns || changedCount ? ` ${chromeStyles.columns}` : ""}${changedCount ? ` ${chromeStyles[`columns${row.zones.length}`]}` : ""}`}
+            style={Object.keys(gridStyle).length ? gridStyle : undefined}
+          >
+            {row.zones.map((zone) => (
+              <div key={zone.id}>{renderBlocks(zone.blocks)}</div>
             ))}
-            {!departments.length && (
-              <li>
-                <CetLink href="/gioi-thieu/cac-khoa-dao-tao" locale={locale}>
-                  {isEn ? "Faculties" : "Các khoa đào tạo"}
-                </CetLink>
-              </li>
-            )}
-          </ul>
-        </div>
-        <div>
-          <h2>{isEn ? "Useful links" : "Liên kết"}</h2>
-          <ul className={styles.footerLinks}>
-            <li>
-              <ChevronRight size={13} aria-hidden="true" />
-              <a href="https://vinhuni.edu.vn/" target="_blank" rel="noopener noreferrer">
-                {isEn ? "Vinh University" : "Trường Đại học Vinh"}
-              </a>
-            </li>
-            {links.map((link, index) => (
-              <li key={`${link.href}-${index}`}>
-                <ChevronRight size={13} aria-hidden="true" />
-                <CetLink
-                  href={link.href}
-                  locale={locale}
-                  target={link.open_in_new_tab ? "_blank" : undefined}
-                >
-                  {isEn ? link.label_en || link.label_vi : link.label_vi}
-                </CetLink>
-              </li>
-            ))}
-            {!links.length && (
-              <li>
-                <CetLink href="/tu-van-tuyen-sinh" locale={locale}>
-                  {isEn ? "Admissions consultation" : "Tư vấn tuyển sinh"}
-                </CetLink>
-              </li>
-            )}
-          </ul>
-        </div>
-      </div>
-      <div className={styles.footerBottom}>
-        {(
-          (isEn ? settings?.copyright_en : settings?.copyright_vi) || `© {year} ${name}.`
-        ).replaceAll("{year}", String(new Date().getFullYear()))}
-      </div>
+          </div>
+        );
+        return bandStyle ? (
+          <div
+            key={row.id}
+            className={row.color !== null ? chromeStyles.rowColor : undefined}
+            style={bandStyle}
+          >
+            {columns}
+          </div>
+        ) : (
+          <Fragment key={row.id}>{columns}</Fragment>
+        );
+      })}
     </footer>
   );
 }
