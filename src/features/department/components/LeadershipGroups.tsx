@@ -52,7 +52,7 @@ export function LeadershipGroups({ staffs, locale }: LeadershipGroupsProps) {
                     href={{ pathname: "/nhan-su/[slug]", params: { slug: staff.slug } }}
                     className="group border-border hover:border-brand-darkred focus-visible:outline-brand-darkred flex h-full flex-col border bg-white p-2.5 shadow-sm transition-all hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-4"
                   >
-                    <div className="relative aspect-[2/3] overflow-hidden bg-slate-100">
+                    <div className="relative aspect-[2/3] overflow-hidden bg-white">
                       <StaffPortrait
                         name={name}
                         src={staff.avatar_object_key}

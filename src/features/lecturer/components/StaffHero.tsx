@@ -29,12 +29,12 @@ export function StaffHero({ staff, displayName, credentials }: StaffHeroProps) {
       {/* Container */}
       <div className="site-container relative z-20 grid min-h-[46dvh] items-end gap-7 py-10 sm:grid-cols-[220px_1fr] sm:py-14">
         {/* Profile Portrait card */}
-        <div className="relative aspect-[4/5] w-40 overflow-hidden rounded-xl border border-white/20 bg-white/10 sm:w-full shadow-md">
+        <div className="relative aspect-[4/5] w-40 overflow-hidden rounded-xl border border-white/20 bg-white sm:w-full shadow-md">
           <SafeImage
-            src={staff.avatar_object_key || "/images/no-image-dhv.jpg"}
+            src={staff.avatar_object_key || "/images/cet-emblem.png"}
             alt={displayName}
             fill
-            className="object-cover"
+            className={staff.avatar_object_key ? "object-cover" : "object-contain p-[18%]"}
             sizes="220px"
             priority
           />

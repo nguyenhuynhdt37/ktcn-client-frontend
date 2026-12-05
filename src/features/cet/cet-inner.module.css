@@ -537,7 +537,11 @@ div.articleBody a:hover {
   overflow: hidden;
   border: 2px solid var(--cet);
   border-radius: 50%;
-  background: var(--cet-soft);
+  background: #fff;
+}
+.avatarLogo {
+  object-fit: contain;
+  padding: 14%;
 }
 .avatarImage {
   object-fit: cover;

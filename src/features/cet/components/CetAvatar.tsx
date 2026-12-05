@@ -2,11 +2,10 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { initials } from "../utils/inner";
 import styles from "../cet-inner.module.css";
 
 /**
- * Circular staff portrait. Falls back to initials when there is no image or it fails to load
+ * Circular staff portrait. Falls back to the CET logo when there is no image or it fails to load
  * (unlike SafeImage, never substitutes an unrelated stock photo for a person).
  */
 export function CetAvatar({ name, src }: { name: string; src?: string | null }) {
@@ -26,9 +25,13 @@ export function CetAvatar({ name, src }: { name: string; src?: string | null }) 
           onError={() => setFailed(true)}
         />
       ) : (
-        <span className={styles.avatarFallback} aria-hidden="true">
-          {initials(name)}
-        </span>
+        <Image
+          src="/images/cet-emblem.png"
+          alt={name}
+          fill
+          sizes="96px"
+          className={styles.avatarLogo}
+        />
       )}
     </span>
   );
