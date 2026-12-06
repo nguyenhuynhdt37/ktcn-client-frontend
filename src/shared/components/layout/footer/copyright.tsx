@@ -25,7 +25,7 @@ export function Copyright({ settings }: { settings?: SiteSettings | null }) {
     // Ký hiệu ẩn trong Developer Tools Console
     console.log(
       "%c⚙️ COLLEGE OF ENGINEERING & TECHNOLOGY - VINH UNIVERSITY\n" +
-        "%c⚡ SET VinhUni Portal v1.0.0\n" +
+        "%c⚡ CET VinhUni Portal v1.0.0\n" +
         "%cDeveloped by Nguyễn Xuân Huỳnh & Nguyễn Trọng Truyền",
       "background: #da251d; color: #fff; padding: 10px 20px; font-size: 14px; font-weight: bold; font-family: 'Courier New', monospace; display: block; border-radius: 4px 4px 0 0;",
       "background: #0f172a; color: #38bdf8; padding: 8px 20px; font-size: 12px; font-weight: bold; font-family: 'Courier New', monospace; display: block;",

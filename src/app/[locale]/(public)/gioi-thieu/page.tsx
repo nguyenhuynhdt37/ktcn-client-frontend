@@ -49,7 +49,7 @@ export default async function AboutPage({ params }: AboutPageProps) {
               "@context": "https://schema.org",
               "@type": "EducationalOrganization",
               "name": locale === "en" ? "College of Engineering and Technology - Vinh University" : "Trường Kỹ thuật và Công nghệ - Trường Đại học Vinh",
-              "alternateName": "SET - VinhUni",
+              "alternateName": "CET - VinhUni",
               "url": `https://ktcn.vinhuni.edu.vn/${locale}`,
               "address": {
                 "@type": "PostalAddress",

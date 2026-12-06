@@ -11,21 +11,17 @@ interface StaffPortraitProps {
   priority?: boolean;
 }
 
-function initials(name: string) {
-  return name.split(" ").filter(Boolean).slice(-2).map((part) => part[0]).join("").toUpperCase();
-}
-
 export function StaffPortrait({ name, src, className = "object-cover", sizes, priority }: StaffPortraitProps) {
   const [failed, setFailed] = useState(false);
   const pointsToPrivateStorage = Boolean(src && /https?:\/\/(localhost|127\.0\.0\.1|minio):9000/i.test(src));
 
   if (!src || failed || pointsToPrivateStorage) {
     return (
-      <div className="flex h-full w-full items-center justify-center bg-brand-blue text-5xl font-bold text-white" aria-label={name}>
-        {initials(name)}
+      <div className="relative h-full w-full bg-white" aria-label={name}>
+        <Image src="/images/cet-emblem.png" alt="" fill className="object-contain p-[18%]" sizes={sizes} />
       </div>
     );
   }
 
-  return <Image src={src} alt={name} fill className={className} sizes={sizes} priority={priority} onError={() => setFailed(true)} />;
+  return <Image src={src} alt={name} fill className={`${className} bg-white`} sizes={sizes} priority={priority} onError={() => setFailed(true)} />;
 }

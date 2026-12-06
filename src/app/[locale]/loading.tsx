@@ -6,11 +6,11 @@ export default function Loading() {
     <div className="min-h-screen bg-background">
       <div className="flex min-h-[60vh] flex-col items-center justify-center">
         <div className="flex flex-col items-center space-y-6">
-          {/* Logo SET VinhUni */}
+          {/* Logo CET VinhUni */}
           <div className="relative">
             <Image
               src={loadingLogo}
-              alt="SET VinhUni"
+              alt="CET VinhUni"
               width={56}
               height={56}
               className="animate-pulse"
@@ -33,7 +33,7 @@ export default function Loading() {
             />
           </div>
 
-          <p className="text-xs font-medium text-slate-600 tracking-wider uppercase">SET VinhUni</p>
+          <p className="text-xs font-medium text-slate-600 tracking-wider uppercase">CET VinhUni</p>
         </div>
       </div>
 

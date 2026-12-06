@@ -136,13 +136,16 @@
   margin-bottom: 0.5rem;
 }
 
-.rich-text-content figcaption,
-.rich-text-content em {
+.rich-text-content figcaption {
   font-size: 0.875rem; /* 14px */
   color: #64748b; /* slate-500 */
   text-align: center;
   display: block;
   margin-top: 0.5rem;
+  font-style: italic;
+}
+
+.rich-text-content em {
   font-style: italic;
 }
 
@@ -173,7 +176,7 @@
 }
 
 .rich-text-content tr:nth-child(even) td {
-  background-color: #f8fafc/30; /* Striped style */
+  background-color: rgba(248, 250, 252, 0.5); /* Striped style */
 }
 
 /* Inline Code & Code Blocks */

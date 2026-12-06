@@ -32,10 +32,10 @@ export async function generateMetadata({
   const isEn = locale === "en";
 
   const title = isEn
-    ? "SET VinhUni - College of Engineering and Technology"
+    ? "CET VinhUni - College of Engineering and Technology"
     : "Trường Kỹ thuật và Công nghệ - Trường Đại học Vinh";
   const description = isEn
-    ? "Welcome to the School of Engineering and Technology - Vinh University. A prestigious center for high-quality education and research in IT, Automation, and Engineering."
+    ? "Welcome to the College of Engineering and Technology - Vinh University. A prestigious center for high-quality education and research in IT, Automation, and Engineering."
     : "Trường Kỹ thuật và Công nghệ - Trường Đại học Vinh. Nơi đào tạo kỹ sư, cử nhân chất lượng cao các ngành Công nghệ thông tin, Điện tử, Tự động hóa, Ô tô và Công nghệ nhiệt.";
 
   return constructMetadata({
@@ -62,6 +62,13 @@ import { settingService } from "@/features/setting/services/settingService";
 import type { SiteSettings } from "@/features/setting/types/setting.types";
 import { PushNotificationManager } from "@/features/notification/components/PushNotificationManager";
 import { MaintenanceHandler } from "@/shared/components/layout/MaintenanceHandler";
+import { CetHeader } from "@/features/cet/components/CetHeader";
+import { CetFooter } from "@/features/cet/components/CetFooter";
+import { CetTheme } from "@/features/cet/components/CetTheme";
+import { HolidayEffectsGate } from "@/features/setting/components/holiday/HolidayEffectsGate";
+import type { PortalDepartment } from "@/features/department/types/department.types";
+import { getPublishedChrome } from "@/features/chrome/service";
+import { buildFooterNavigationColumns } from "@/features/setting/utils/layout-data";
 
 // Helper chuyển tiếng Việt có dấu thành không dấu, thay khoảng trắng bằng gạch ngang
 function toSlug(str: string): string {
@@ -124,6 +131,10 @@ export default async function RootLayout({
   // Cấu hình static rendering locale
   setRequestLocale(locale);
 
+  const publishedChromeRequest = process.env.FRONTEND_THEME === "cet-v2"
+    ? getPublishedChrome()
+    : Promise.resolve({ header: null, footer: null });
+
   // Load dictionary cho Client Components
   const messages = await getMessages();
 
@@ -135,6 +146,7 @@ export default async function RootLayout({
   let siteSettings: SiteSettings | null = null;
   let isMaintenance = false;
   let footerDynamicData: FooterDynamicData | undefined;
+  let cetFaculties: PortalDepartment[] = [];
 
   try {
     const [headerRes, footerRes, langRes, articlesData, facultiesRes, settingsRes, unitsRes, categoriesRes] = await Promise.all([
@@ -151,6 +163,7 @@ export default async function RootLayout({
     headerMenu = headerRes;
     footerMenu = footerRes;
     siteSettings = settingsRes;
+    cetFaculties = facultiesRes || [];
     // Cột "Các khoa" ở footer luôn lấy tên/slug từ DB (đồng bộ với trang quản trị)
     if (footerMenu?.items && facultiesRes?.length) {
       footerMenu = {
@@ -182,7 +195,7 @@ export default async function RootLayout({
       latest_articles: articles.slice(0, 20).map((item) => dynamicLink(item.title, `/tin-tuc/${item.slug}`)),
     };
 
-    if (languages.length === 0 || !headerMenu) {
+    if (languages.length === 0 || (!headerMenu && process.env.FRONTEND_THEME !== "cet-v2")) {
       isMaintenance = true;
     }
   } catch (err) {
@@ -218,7 +231,7 @@ export default async function RootLayout({
             </p>
 
             <div className="text-xs text-slate-400 border-t border-slate-100 pt-4 flex justify-between items-center">
-              <span>SET Vinh University</span>
+              <span>CET Vinh University</span>
               <a 
                 href={isEn ? "/vi" : "/en"} 
                 className="text-red-600 hover:text-red-700 font-semibold transition-colors"
@@ -238,6 +251,9 @@ export default async function RootLayout({
   if (footerMenu?.items) {
     resolveMenuTreeSlugs(footerMenu.items, articles);
   }
+
+  const publishedChrome = await publishedChromeRequest;
+  const footerNavigation = buildFooterNavigationColumns(footerMenu, locale);
 
   // Centralized Organization & WebSite JSON-LD Schemas
   const orgSchema = buildOrganizationSchema(locale);
@@ -287,9 +303,29 @@ export default async function RootLayout({
 
         <NextIntlClientProvider messages={messages}>
           <RootProviders>
-            <Suspense fallback={null}>
-              <FireworksCelebrate />
-            </Suspense>
+            {process.env.FRONTEND_THEME === "cet-v2" ? (
+              <CetTheme
+                locale={locale}
+                themePreset={siteSettings?.theme_preset}
+                customThemeColor={siteSettings?.custom_theme_color}
+              >
+                <HolidayEffectsGate effect={siteSettings?.special_effect} locale={locale} />
+                <Suspense fallback={null}>
+                  <CetHeader menu={headerMenu} settings={siteSettings} locale={locale} layout={publishedChrome.header} />
+                </Suspense>
+                <main id="cet-main">{children}</main>
+                <CetFooter settings={siteSettings} departments={cetFaculties} navigation={footerNavigation} locale={locale} layout={publishedChrome.footer} />
+                <PushNotificationManager />
+                <ChatWidget />
+              </CetTheme>
+            ) : <>
+            {siteSettings?.special_effect ? (
+              <HolidayEffectsGate effect={siteSettings.special_effect} locale={locale} />
+            ) : (
+              <Suspense fallback={null}>
+                <FireworksCelebrate />
+              </Suspense>
+            )}
             <TopBar initialLanguages={languages} settings={siteSettings} />
             <Header initialMenu={headerMenu} settings={siteSettings} />
             <main className="flex-1 relative bg-gradient-to-b from-[#fcfdfd] via-[#f7faf8]/40 to-[#f6fbf8]/50 overflow-x-clip">
@@ -303,6 +339,7 @@ export default async function RootLayout({
 
             {/* Floating Messenger Button (Homepage Only) */}
             <ChatWidget />
+            </>}
           </RootProviders>
         </NextIntlClientProvider>
       </body>

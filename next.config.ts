@@ -37,16 +37,32 @@ const extraMedia = (process.env.IMAGE_REMOTE_HOSTS ?? "")
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   output: "standalone",
+  // Preserve the bound origin so next-intl rewrites stay internal on loopback IPs.
+  skipProxyUrlNormalize: true,
+  async redirects() {
+    return [
+      { source: "/tin-tuc", destination: "/vi/tim-kiem", permanent: true },
+      { source: "/vi/tin-tuc", destination: "/vi/tim-kiem", permanent: true },
+      { source: "/en/tin-tuc", destination: "/en/search", permanent: true },
+      { source: "/tin-tuc/:slug", destination: "/vi/:slug", permanent: true },
+      { source: "/:locale(vi|en)/tin-tuc/:slug", destination: "/:locale/:slug", permanent: true },
+    ];
+  },
   async headers() {
     return [
       {
-        source: "/:path*",
+        source: "/((?!builder-preview/?$).*)",
         headers: [
           { key: "X-Frame-Options", value: "DENY" },
+          { key: "Content-Security-Policy-Report-Only", value: buildCspReportOnlyHeader() },
+        ],
+      },
+      {
+        source: "/:path*",
+        headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
-          { key: "Content-Security-Policy-Report-Only", value: buildCspReportOnlyHeader() },
         ],
       },
       ...["/images/:path*", "/favicon.ico"].map((source) => ({

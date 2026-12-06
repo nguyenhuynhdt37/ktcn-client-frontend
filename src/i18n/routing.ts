@@ -35,9 +35,17 @@ export const routing = defineRouting({
       vi: "/nhan-su/[slug]",
       en: "/staffs/[slug]",
     },
+    "/tai-lieu/[slug]": {
+      vi: "/tai-lieu/[slug]",
+      en: "/documents/[slug]",
+    },
     "/lich-tuan": {
       vi: "/lich-tuan",
       en: "/weekly-calendar",
+    },
+    "/lich-tuan/[slug]": {
+      vi: "/lich-tuan/[slug]",
+      en: "/weekly-calendar/[slug]",
     },
     "/gioi-thieu": {
       vi: "/gioi-thieu",
