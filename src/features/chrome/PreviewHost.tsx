@@ -10,7 +10,7 @@ import css from "./visibility.module.css";
 import { measurePreviewHeight } from "./preview-height";
 import {
   PREVIEW_SOURCE,
-  validatePreviewMessage,
+  checkPreviewMessage,
   type PreviewRenderMessage,
 } from "./preview-protocol";
 
@@ -45,12 +45,10 @@ export function ChromePreviewHost({
   useEffect(() => {
     function receive(event: MessageEvent) {
       if (event.source !== window.parent || !origins.includes(event.origin)) return;
-      const parsed = validatePreviewMessage(event, window.parent, origins);
+      const { message: parsed, reason } = checkPreviewMessage(event, window.parent, origins);
       if (!parsed) {
-        window.parent.postMessage(
-          { source: PREVIEW_SOURCE, type: "rejected", reason: "Invalid render payload" },
-          event.origin,
-        );
+        if (!reason) return; // not a builder render request
+        window.parent.postMessage({ source: PREVIEW_SOURCE, type: "rejected", reason }, event.origin);
         return;
       }
       parentOrigin.current = event.origin;

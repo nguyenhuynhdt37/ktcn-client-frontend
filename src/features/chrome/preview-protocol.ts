@@ -48,7 +48,25 @@ export function validatePreviewMessage(
   parent: unknown,
   origins: readonly string[],
 ): PreviewRenderMessage | null {
-  if (event.source !== parent || !origins.includes(event.origin)) return null;
+  return checkPreviewMessage(event, parent, origins).message;
+}
+/** Like validatePreviewMessage, but also says which field was rejected so the admin can show it. */
+export function checkPreviewMessage(
+  event: { origin: string; source: unknown; data: unknown },
+  parent: unknown,
+  origins: readonly string[],
+): { message: PreviewRenderMessage | null; reason: string } {
+  if (event.source !== parent || !origins.includes(event.origin))
+    return { message: null, reason: "" };
+  // Browser extensions and other scripts in the admin tab can also post into this frame.
+  // Only answer messages that claim to be builder render requests; ignore the rest silently.
+  const data = event.data as { source?: unknown; type?: unknown } | null;
+  if (typeof data !== "object" || data === null || data.source !== PREVIEW_SOURCE || data.type !== "render")
+    return { message: null, reason: "" };
   const parsed = renderMessageSchema.safeParse(event.data);
-  return parsed.success ? parsed.data : null;
+  if (parsed.success) return { message: parsed.data, reason: "" };
+  const issues = parsed.error.issues
+    .slice(0, 3)
+    .map((issue) => `${issue.path.join(".") || "(root)"}: ${issue.message}`);
+  return { message: null, reason: `Invalid render payload (${issues.join("; ")})`.slice(0, 1900) };
 }

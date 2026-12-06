@@ -10,6 +10,7 @@ import { defaultLayouts } from "../src/features/chrome/defaults.ts";
 import { blockStyle, rowStyle, columnStyle } from "../src/features/chrome/styles.ts";
 import { measurePreviewHeight } from "../src/features/chrome/preview-height.ts";
 import {
+  checkPreviewMessage,
   parsePreviewOrigins,
   validatePreviewMessage,
 } from "../src/features/chrome/preview-protocol.ts";
@@ -219,4 +220,17 @@ test("preview requires exact configured origins, parent source and strict render
     { layout: {} },
   ])
     assert.equal(validate(undefined, undefined, { ...data, ...changes }), null);
+});
+
+test("preview ignores foreign messages and names the rejected field", () => {
+  const parent = {};
+  const origins = ["https://admin.test"];
+  const check = (data) => checkPreviewMessage({ origin: origins[0], source: parent, data }, parent, origins);
+  for (const foreign of ["hello", null, { type: "PING" }, { source: "ktcn-chrome-preview", type: "ready" }])
+    assert.deepEqual(check(foreign), { message: null, reason: "" });
+  const layout = copy(defaultLayouts.footer);
+  layout.rows[0].zones[0].blocks[0].href = "javascript:alert(1)";
+  const result = check({ source: "ktcn-chrome-preview", type: "render", slot: "footer", layout, mode: "edit", selectedId: null });
+  assert.equal(result.message, null);
+  assert.match(result.reason, /layout\.rows\.0\.zones\.0\.blocks\.0\.href/);
 });
