@@ -42,6 +42,10 @@ export async function generateMetadata({ params }: ArticleDetailPageProps): Prom
     description: seoDescription,
     locale,
     slug: slug,
+    // The portal API only returns the slug of the requested language, so the other
+    // locale's URL is unknown here. Declare only this locale instead of guessing
+    // `/{otherLocale}/{slug}`, which points crawlers at "Article Not Found" pages.
+    alternatesLanguages: { [locale]: article.slug || slug },
     image: (article.cover_url || article.thumbnail_url || article.og_image_url) ?? undefined,
     type: "article",
     publishedTime: article.published_at,
