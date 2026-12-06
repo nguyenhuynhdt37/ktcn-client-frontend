@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { BookOpen, Flower2, GraduationCap, TreePine, X } from "lucide-react";
 import type { ResolvedSpecialEffect } from "../../utils/special-effect";
+import { resolveSettingMediaUrl } from "../../services/settingService";
 import styles from "./holiday-effects.module.css";
 
 const holidayIcons = {
@@ -88,6 +89,34 @@ export function HolidayEffectsCanvas({
       delete site.dataset.holidayPaused;
     };
   }, [dismissed, effect.effectType, motionStopped]);
+
+  useEffect(() => {
+    const site = marker.current?.closest<HTMLElement>("[data-cet-theme]");
+    if (!site || dismissed || !effect.logoDecorationKey) return;
+    const url = resolveSettingMediaUrl(effect.logoDecorationKey);
+    if (!url) return;
+    let cancelled = false;
+    const preload = new window.Image();
+    const clear = () => {
+      delete site.dataset.holidayCustomLogo;
+      site.style.removeProperty("--holiday-logo-decoration");
+    };
+    preload.onload = () => {
+      if (cancelled) return;
+      site.style.setProperty("--holiday-logo-decoration", `url(${JSON.stringify(url)})`);
+      site.dataset.holidayCustomLogo = "true";
+    };
+    preload.onerror = () => {
+      if (!cancelled) clear();
+    };
+    preload.src = url;
+    return () => {
+      cancelled = true;
+      preload.onload = null;
+      preload.onerror = null;
+      clear();
+    };
+  }, [dismissed, effect.logoDecorationKey]);
 
   const particleCount = useMemo(() => {
     if (dismissed || reducedMotion) return 0;

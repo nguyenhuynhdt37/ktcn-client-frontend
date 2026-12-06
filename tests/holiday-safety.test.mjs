@@ -85,3 +85,94 @@ test("malformed persisted greeting values cannot crash the public page", () => {
   assert.equal(typeof result.title, "string");
   assert.equal(typeof result.message, "string");
 });
+
+test("holiday logo images are optional and each theme keeps its own uploaded key", () => {
+  assert.equal(
+    resolveActiveSpecialEffect({ ...base, mode: "manual" }, { now }).logoDecorationKey,
+    null,
+  );
+  const images = {
+    tet: "files/tet-image",
+    noel: "files/noel-image",
+    teachers_day: "files/teacher-image",
+    celebration: "files/celebration-image",
+  };
+  for (const effect_type of Object.keys(images)) {
+    const result = resolveActiveSpecialEffect(
+      { ...base, mode: "manual", effect_type, logo_decorations: images },
+      { now },
+    );
+    assert.equal(result.logoDecorationKey, images[effect_type]);
+  }
+  assert.equal(
+    resolveActiveSpecialEffect(
+      { ...base, mode: "manual", logo_decorations: { ...images, tet: null } },
+      { now },
+    ).logoDecorationKey,
+    null,
+  );
+});
+
+test("automatic holidays use the active theme image, not the campaign image", () => {
+  const result = resolveActiveSpecialEffect(
+    {
+      ...base,
+      auto_holiday: true,
+      logo_decorations: { tet: "files/tet", teachers_day: "files/teacher" },
+    },
+    { now },
+  );
+  assert.equal(result.effectType, "teachers_day");
+  assert.equal(result.logoDecorationKey, "files/teacher");
+});
+
+test("malformed decoration maps and unsafe media keys fall back to built-in ornaments", () => {
+  for (const value of [
+    "https://evil.test/x.png",
+    "//evil.test/x",
+    "data:image/svg+xml,x",
+    "../logo",
+    "files/../logo",
+    "files/./logo",
+    "/files/logo",
+    "files/%2e%2e/logo",
+    'files/a".png',
+    "files/a\\x",
+    "files/a\n",
+    "a".repeat(513),
+    {},
+    42,
+  ]) {
+    const result = resolveActiveSpecialEffect(
+      { ...base, mode: "manual", logo_decorations: { tet: value } },
+      { now },
+    );
+    assert.equal(result.logoDecorationKey, null, String(value));
+  }
+  for (const logo_decorations of [null, [], "files/logo", { __proto__: { tet: "files/logo" } }]) {
+    assert.equal(
+      resolveActiveSpecialEffect({ ...base, mode: "manual", logo_decorations }, { now })
+        .logoDecorationKey,
+      null,
+    );
+  }
+});
+
+test("a changed active logo image starts a new dismissal campaign", () => {
+  const config = {
+    ...base,
+    mode: "manual",
+    logo_decorations: { tet: "files/first", noel: "files/noel" },
+  };
+  const first = resolveActiveSpecialEffect(config, { now });
+  const changed = resolveActiveSpecialEffect(
+    { ...config, logo_decorations: { ...config.logo_decorations, tet: "files/second" } },
+    { now },
+  );
+  const other = resolveActiveSpecialEffect(
+    { ...config, logo_decorations: { ...config.logo_decorations, noel: "files/other" } },
+    { now },
+  );
+  assert.notEqual(first.dismissKey, changed.dismissKey);
+  assert.equal(first.dismissKey, other.dismissKey);
+});

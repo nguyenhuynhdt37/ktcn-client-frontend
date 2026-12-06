@@ -323,3 +323,28 @@
     animation: none;
   }
 }
+
+:global([data-holiday-custom-logo="true"]) :global([data-holiday-tree]) {
+  display: none;
+}
+:global([data-holiday-custom-logo="true"]) :global([data-holiday-decoration]) {
+  position: absolute;
+  right: -6px;
+  top: -7px;
+  width: 30px;
+  height: 36px;
+  background: var(--holiday-logo-decoration) center / contain no-repeat;
+  pointer-events: none;
+  z-index: 1;
+}
+:global([data-holiday-custom-logo="true"]) :global([data-holiday-decoration])::after {
+  content: none;
+}
+@media (max-width: 640px) {
+  :global([data-holiday-custom-logo="true"]) :global([data-holiday-decoration]) {
+    right: -4px;
+    top: -5px;
+    width: 24px;
+    height: 28px;
+  }
+}

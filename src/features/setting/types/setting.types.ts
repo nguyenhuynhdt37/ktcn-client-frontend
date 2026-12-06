@@ -1,13 +1,6 @@
 import type { FooterBuilder } from "./footer-builder";
 
-export type ThemePreset =
-  | "red"
-  | "wine"
-  | "copper"
-  | "vinh"
-  | "green"
-  | "charcoal"
-  | "custom";
+export type ThemePreset = "red" | "wine" | "copper" | "vinh" | "green" | "charcoal" | "custom";
 
 export type SpecialEffectMode = "off" | "manual" | "scheduled";
 export type SpecialEffectType = "tet" | "noel" | "teachers_day" | "celebration";
@@ -26,6 +19,7 @@ export interface SpecialEffectConfig {
   greeting_message_en: string;
   start_date: string | null;
   end_date: string | null;
+  logo_decorations?: Partial<Record<SpecialEffectType, string | null>>;
 }
 
 export interface FooterLinkItem {

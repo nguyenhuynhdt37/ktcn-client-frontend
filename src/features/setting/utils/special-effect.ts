@@ -12,6 +12,7 @@ export interface ResolvedSpecialEffect {
   title: string;
   message: string;
   dismissKey: string;
+  logoDecorationKey: string | null;
 }
 
 const DEFAULT_GREETINGS = {
@@ -107,6 +108,28 @@ function greetingText(value: unknown, max: number): string {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
 }
 
+function decorationKey(images: unknown, type: SpecialEffectType): string | null {
+  if (
+    !images ||
+    typeof images !== "object" ||
+    Array.isArray(images) ||
+    !Object.hasOwn(images, type)
+  )
+    return null;
+  const value = (images as Record<string, unknown>)[type];
+  if (typeof value !== "string" || /[\u0000-\u001f\u007f]/.test(value)) return null;
+  const key = value.trim();
+  if (
+    !key ||
+    key.length > 512 ||
+    !/^[A-Za-z0-9._/-]+$/.test(key) ||
+    key.startsWith("/") ||
+    key.split("/").some((part) => !part || part === "." || part === "..")
+  )
+    return null;
+  return key;
+}
+
 export function resolveActiveSpecialEffect(
   config: SpecialEffectConfig | null | undefined,
   options: { pathname?: string; locale?: string; now?: Date } = {},
@@ -167,6 +190,18 @@ export function resolveActiveSpecialEffect(
       500,
     ) || (isEn ? defaults.messageEn : defaults.messageVi);
 
+  const logoDecorationKey = decorationKey(config.logo_decorations, activeType);
+  const campaignContent = [
+    config.mode,
+    config.start_date,
+    config.end_date,
+    title,
+    message,
+    config.intensity,
+    config.show_greeting_banner,
+  ];
+  if (logoDecorationKey) campaignContent.push(logoDecorationKey);
+
   return {
     effectType: activeType,
     intensity: config.intensity === "normal" ? "normal" : "subtle",
@@ -174,6 +209,7 @@ export function resolveActiveSpecialEffect(
     badge: isEn ? defaults.badgeEn : defaults.badgeVi,
     title,
     message,
-    dismissKey: `ktcn_fx_${activeType}_${today}_${campaignHash(JSON.stringify([config.mode, config.start_date, config.end_date, title, message, config.intensity, config.show_greeting_banner]))}`,
+    logoDecorationKey,
+    dismissKey: `ktcn_fx_${activeType}_${today}_${campaignHash(JSON.stringify(campaignContent))}`,
   };
 }
