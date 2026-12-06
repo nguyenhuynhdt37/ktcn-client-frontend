@@ -1,5 +1,9 @@
 import { z } from "zod";
 
+// The shared layout contract limits UTF-16 units, including astral characters.
+const text = (max: number) =>
+  z.string().refine((value) => value.length <= max, { message: `Maximum ${max} UTF-16 units` });
+
 const id = z.string().regex(/^[a-zA-Z0-9_-]{1,80}$/);
 const color = z
   .string()
@@ -25,14 +29,11 @@ export function isChromeUrl(value: string, image = false): boolean {
   if (!image) return /^(mailto:|tel:)/i.test(cleaned);
   return !/^[a-z][a-z\d+.-]*:/i.test(cleaned);
 }
-const href = z
-  .string()
-  .max(500)
-  .refine((value) => isChromeUrl(value));
+const href = text(500).refine((value) => isChromeUrl(value));
 const linkSchema = z
   .object({
-    label_vi: z.string().max(150),
-    label_en: z.string().max(150),
+    label_vi: text(150),
+    label_en: text(150),
     href,
     open_in_new_tab: z.boolean().default(false),
   })
@@ -58,21 +59,19 @@ export const chromeBlockSchema = z
       "divider",
       "spacer",
     ]),
-    title_vi: z.string().max(255).default(""),
-    title_en: z.string().max(255).default(""),
+    title_vi: text(255).default(""),
+    title_en: text(255).default(""),
     show_title: z.boolean().default(true),
-    text_vi: z.string().max(2000).default(""),
-    text_en: z.string().max(2000).default(""),
+    text_vi: text(2000).default(""),
+    text_en: text(2000).default(""),
     href: href.default(""),
     open_in_new_tab: z.boolean().default(false),
-    image_object_key: z
-      .string()
-      .max(512)
+    image_object_key: text(512)
       .refine((value) => isChromeUrl(value, true))
       .nullable()
       .default(null),
-    image_alt_vi: z.string().max(255).default(""),
-    image_alt_en: z.string().max(255).default(""),
+    image_alt_vi: text(255).default(""),
+    image_alt_en: text(255).default(""),
     icon: z.enum(["none", "university"]).default("none"),
     source: z
       .enum(["custom", "useful_links", "quick_links", "external_links", "faculties", "footer_menu"])
