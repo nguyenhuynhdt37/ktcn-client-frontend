@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { Sparkles, X } from "lucide-react";
+import { Sparkles, TreePine, X } from "lucide-react";
 import type { ResolvedSpecialEffect } from "../../utils/special-effect";
 import styles from "./holiday-effects.module.css";
 
@@ -101,6 +101,7 @@ export function HolidayEffectsCanvas({
 
   const showBanner = effect.showGreetingBanner && !dismissed;
   const showAnimation = particles.length > 0;
+  const BadgeIcon = effect.effectType === "noel" ? TreePine : Sparkles;
   const stopLabel = locale === "en" ? "Turn off holiday effects" : "Tắt hiệu ứng ngày lễ";
   if (dismissed) return null;
 
@@ -122,25 +123,32 @@ export function HolidayEffectsCanvas({
           <div className={styles.bannerInner}>
             <div className={styles.bannerContent}>
               <span className={styles.badge}>
-                <Sparkles size={12} aria-hidden="true" />
+                <BadgeIcon size={14} aria-hidden="true" />
                 {effect.badge}
               </span>
               <div className={styles.textGroup}>
                 <div className={styles.ticker}>
                   <div
                     className={styles.tickerTrack}
-                    style={{ animationDuration: `${Math.max(20, effect.title.length * 0.35)}s` }}
+                    style={{
+                      animationDuration: `${Math.max(24, (effect.title.length + effect.message.length) * 0.3)}s`,
+                    }}
                   >
-                    <strong className={styles.title}>{effect.title}</strong>
-                    <span className={styles.title} aria-hidden="true">
-                      {effect.title}
-                    </span>
+                    {[false, true].map((duplicate) => (
+                      <span
+                        key={String(duplicate)}
+                        className={styles.tickerItem}
+                        aria-hidden={duplicate || undefined}
+                      >
+                        <strong className={styles.title}>{effect.title}</strong>
+                        <span className={styles.separator} aria-hidden="true">
+                          ·
+                        </span>
+                        <span className={styles.inlineMessage}>{effect.message}</span>
+                      </span>
+                    ))}
                   </div>
                 </div>
-                <details className={styles.greetingDetails}>
-                  <summary>{locale === "en" ? "Read greeting" : "Xem lời chúc"}</summary>
-                  <p className={styles.message}>{effect.message}</p>
-                </details>
               </div>
             </div>
             <div className={styles.controls}>

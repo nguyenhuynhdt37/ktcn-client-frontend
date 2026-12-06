@@ -39,11 +39,7 @@
   white-space: nowrap;
 }
 .textGroup {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
   flex: 1;
-  align-items: center;
-  gap: 4px 16px;
   min-width: 0;
 }
 .ticker {
@@ -63,16 +59,25 @@
   min-width: 200%;
   animation: holiday-ticker linear infinite;
 }
-.title {
+.tickerItem {
   flex: 1 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 14px;
   padding-inline: 12px 64px;
+  white-space: nowrap;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.title {
   font-size: 14px;
   font-weight: 600;
-  line-height: 1.5;
-  white-space: nowrap;
 }
-.banner:has(details[open]) .textGroup {
-  grid-template-columns: minmax(0, 1fr);
+.separator {
+  opacity: 0.65;
+}
+.inlineMessage {
+  font-weight: 400;
 }
 .banner:is(:hover, :focus-within, [data-paused="true"]) .tickerTrack {
   animation-play-state: paused;
@@ -125,36 +130,6 @@
   color: #634925;
   border: 1px solid #ded7cb;
 }
-.greetingDetails {
-  position: relative;
-  font-size: 11px;
-  flex: none;
-}
-.greetingDetails summary {
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  min-height: 28px;
-  display: flex;
-  align-items: center;
-}
-.message {
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.65;
-  overflow-wrap: anywhere;
-}
-.greetingDetails[open] {
-  flex-basis: 100%;
-}
-.greetingDetails[open] .message {
-  max-width: 640px;
-  padding: 12px;
-  background: #fff;
-  color: #244d48;
-  border-left: 2px solid currentColor;
-}
-
 .ambient {
   position: fixed;
   inset: 0;
@@ -271,18 +246,12 @@
   .badge {
     display: none;
   }
-  .textGroup {
-    grid-template-columns: minmax(0, 1fr);
-  }
+  .tickerItem,
   .title {
     font-size: 12px;
   }
   .particle:nth-child(n + 19) {
     display: none;
-  }
-  .greetingDetails summary {
-    font-size: 10px;
-    min-height: 24px;
   }
   .controls {
     gap: 5px;
@@ -301,13 +270,15 @@
   .ticker {
     mask-image: none;
   }
-  .title {
+  .tickerItem {
     flex-basis: 100%;
+    flex-wrap: wrap;
     white-space: normal;
     overflow-wrap: anywhere;
     padding: 0;
+    gap: 4px 10px;
   }
-  .title[aria-hidden="true"] {
+  .tickerItem[aria-hidden="true"] {
     display: none;
   }
   :global([data-holiday]) :global([data-holiday-brand]) img {
