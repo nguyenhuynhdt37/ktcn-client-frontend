@@ -77,32 +77,36 @@ function Brand({ block, ctx }: { block: ChromeBlock; ctx: ChromeBlockContext }) 
   return (
     <CetLink
       className={styles.brand}
+      data-holiday-brand="true"
       href={block.href || "/"}
       locale={locale}
       target={block.open_in_new_tab ? "_blank" : undefined}
     >
-      {customLogo ? (
-        <img
-          src={customLogo}
-          alt={logoAlt}
-          width={84}
-          height={84}
-          {...(block.width !== null
-            ? { style: { width: block.width, height: "auto", maxWidth: "100%" } }
-            : {})}
-        />
-      ) : (
-        <Image
-          src="/images/cet-emblem.png"
-          width={84}
-          height={84}
-          alt={logoAlt}
-          priority
-          {...(block.width !== null
-            ? { style: { width: block.width, height: "auto", maxWidth: "100%" } }
-            : {})}
-        />
-      )}
+      <span className={styles.brandLogo} data-holiday-logo>
+        {customLogo ? (
+          <img
+            src={customLogo}
+            alt={logoAlt}
+            width={84}
+            height={84}
+            {...(block.width !== null
+              ? { style: { width: block.width, height: "auto", maxWidth: "100%" } }
+              : {})}
+          />
+        ) : (
+          <Image
+            src="/images/cet-emblem.png"
+            width={84}
+            height={84}
+            alt={logoAlt}
+            priority
+            {...(block.width !== null
+              ? { style: { width: block.width, height: "auto", maxWidth: "100%" } }
+              : {})}
+          />
+        )}
+        <span data-holiday-decoration aria-hidden="true" />
+      </span>
       {block.show_title && (
         <div>
           <div className={styles.university}>

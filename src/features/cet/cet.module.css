@@ -198,6 +198,12 @@
   height: 64px;
   object-fit: contain;
 }
+.brandLogo {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  max-width: 100%;
+}
 .university {
   font-size: 0.9rem;
   line-height: 1.15;

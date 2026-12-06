@@ -1,90 +1,82 @@
 .banner {
   position: relative;
   z-index: 45;
-  background: linear-gradient(
-    90deg,
-    var(--cet-dark, #5a000c) 0%,
-    var(--cet, #860012) 50%,
-    var(--cet-dark, #5a000c) 100%
-  );
-  color: #fff;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  background: #fff9ec;
+  color: #634925;
+  border-bottom: 1px solid #ded7cb;
 }
-
+.banner_noel {
+  background: #eff6f5;
+  color: #244d48;
+}
+.banner_teachers_day {
+  background: #fff5ef;
+  color: #694232;
+}
 .bannerInner {
   max-width: 1240px;
   margin-inline: auto;
-  padding: 1.5rem 1.25rem;
-  min-height: 170px;
-  position: relative;
+  padding: 0.55rem 1.25rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: 16px;
 }
-
 .bannerContent {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0.45rem 0.75rem;
+  gap: 12px;
+  flex: 1;
   min-width: 0;
 }
-
 .badge {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  padding: 0.18rem 0.55rem;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.18);
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  font-size: 0.68rem;
+  font-size: 9px;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.08em;
   white-space: nowrap;
 }
-
 .textGroup {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.25rem 0.6rem;
+  flex: 1;
+  align-items: center;
+  gap: 4px 16px;
   min-width: 0;
 }
-
 .title {
-  font-size: clamp(1.35rem, 2.4vw, 2rem);
-  font-family: Georgia, serif;
-  font-weight: 500;
-  text-wrap: balance;
-  line-height: 1.35;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
 }
-
-.message {
-  margin: 0;
-  font-size: 0.8rem;
-  line-height: 1.4;
-  color: rgba(255, 255, 255, 0.9);
+.controls {
+  display: flex;
+  flex-shrink: 0;
+  gap: 6px;
 }
-
 .closeBtn {
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
   cursor: pointer;
 }
-
 .closeBtn:hover {
-  background: rgba(255, 255, 255, 0.22);
+  background: #0000000a;
 }
-
+.closeBtn:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
 .floatingClose {
   position: fixed;
   inset-block-end: 1rem;
@@ -94,13 +86,91 @@
   gap: 6px;
   padding: 5px;
   border-radius: 999px;
-  background: #681327;
+  background: #fff9ec;
+  color: #634925;
+  border: 1px solid #ded7cb;
+}
+.greetingDetails {
+  position: relative;
+  font-size: 11px;
+  flex: none;
+}
+.greetingDetails summary {
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  min-height: 28px;
+  display: flex;
+  align-items: center;
+}
+.message {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.greetingDetails[open] {
+  flex-basis: 100%;
+}
+.greetingDetails[open] .message {
+  max-width: 640px;
+  padding: 12px;
+  background: #ffffffb3;
+  border-left: 2px solid currentColor;
 }
 
-.floatingClose:hover {
-  background: var(--cet, #860012);
+.ambient {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.35;
+  background:
+    radial-gradient(ellipse at 0 25%, #f7d5d820, transparent 30%),
+    radial-gradient(ellipse at 100% 70%, #f0ca7620, transparent 25%);
 }
-
+.ambient_noel {
+  background:
+    radial-gradient(ellipse at 0 20%, #cce8ed50, transparent 30%),
+    radial-gradient(ellipse at 100% 70%, #cfdfd750, transparent 25%);
+}
+:global([data-holiday]) :global([data-holiday-brand]) {
+  position: relative;
+  isolation: isolate;
+}
+:global([data-holiday]) :global([data-holiday-brand]) img {
+  filter: drop-shadow(0 0 2px #c49b5040);
+  animation: holiday-logo-glow 5s ease-in-out infinite;
+}
+:global([data-holiday]) :global([data-holiday-decoration])::after {
+  content: "✿";
+  position: absolute;
+  right: -6px;
+  top: 0;
+  color: #c8607c;
+  font-size: 23px;
+  text-shadow: 0 1px 3px white;
+  pointer-events: none;
+}
+:global([data-holiday="noel"]) :global([data-holiday-decoration])::after {
+  content: "❄";
+  color: #6b9cba;
+}
+:global([data-holiday="teachers_day"]) :global([data-holiday-decoration])::after {
+  color: #b78353;
+}
+:global([data-holiday="celebration"]) :global([data-holiday-decoration])::after {
+  content: "✦";
+  color: #bb944c;
+}
+:global([data-holiday-paused="true"]) :global([data-holiday-brand]) img {
+  animation-play-state: paused;
+}
+@keyframes holiday-logo-glow {
+  50% {
+    filter: drop-shadow(0 0 4px #c49b5030);
+  }
+}
 .overlay {
   position: fixed;
   inset: 0;
@@ -108,164 +178,85 @@
   pointer-events: none;
   overflow: hidden;
 }
-
-.fireworks {
-  position: absolute;
-  inset: 0;
-}
-
 .particle {
   position: absolute;
   top: -24px;
-  opacity: 0.78;
-  animation-name: ktcnHolidayFall;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
+  font-style: normal;
+  line-height: 1;
+  font-size: 18px;
+  color: #cb718a;
+  animation: ktcnHolidayFall linear infinite;
 }
-
-.fx_tet {
-  background: radial-gradient(circle at 35% 35%, #ffd6e0 0%, #ff7aa2 70%, #e04d7a 100%);
-  border-radius: 75% 15% 75% 25%;
-}
-
 .fx_tet.particleAlt {
-  background: radial-gradient(circle at 35% 35%, #fff3b0 0%, #facc15 75%, #eab308 100%);
+  color: #caa24d;
 }
-
 .fx_noel {
-  background: radial-gradient(circle, #ffffff 0%, #dbeafe 70%, rgba(219, 234, 254, 0.2) 100%);
-  border-radius: 50%;
-  box-shadow: 0 0 6px rgba(255, 255, 255, 0.75);
+  color: #b2d5e5;
+  font-size: 15px;
+  text-shadow: 0 0 2px white;
 }
-
 .fx_teachers_day {
-  background: radial-gradient(circle at 30% 30%, #ffe4e6 0%, #fb7185 75%, #e11d48 100%);
-  border-radius: 70% 25% 70% 25%;
+  color: #c88f81;
 }
-
-.fx_teachers_day.particleAlt {
-  background: radial-gradient(circle, #fef3c7 0%, #f59e0b 80%);
-  border-radius: 50%;
+.fx_celebration {
+  color: #c19c4d;
+  font-size: 12px;
 }
-
+.overlay[data-paused="true"] .particle {
+  animation-play-state: paused;
+}
 @keyframes ktcnHolidayFall {
   0% {
     transform: translate3d(0, -20px, 0) rotate(0deg);
     opacity: 0;
   }
   12% {
-    opacity: 0.8;
+    opacity: 0.55;
   }
   50% {
     transform: translate3d(18px, 50vh, 0) rotate(160deg);
   }
   88% {
-    opacity: 0.75;
+    opacity: 0.5;
   }
   100% {
     transform: translate3d(-14px, 104vh, 0) rotate(320deg);
     opacity: 0;
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .particle {
-    display: none !important;
-    animation: none !important;
-  }
-}
-
-.artwork {
-  object-fit: cover;
-  object-position: center;
-  pointer-events: none;
-}
-.banner {
-  isolation: isolate;
-  overflow: hidden;
-  background: #681327;
-}
-.banner_noel {
-  background: #103d39;
-  color: #fff7de;
-}
-.banner_teachers_day {
-  background: #f7eddc;
-  color: #653a28;
-}
-.banner_celebration {
-  background: #142b49;
-  color: #fff0c4;
-}
-.bannerContent {
-  max-width: 75%;
-  align-items: flex-start;
-  flex-direction: column;
-  gap: 12px;
-}
-.textGroup {
-  display: block;
-}
-.message {
-  max-width: 660px;
-  margin-top: 8px;
-  color: inherit;
-  opacity: 0.9;
-  font-size: 0.85rem;
-  line-height: 1.65;
-}
-.controls {
-  display: flex;
-  gap: 6px;
-  align-self: flex-start;
-  flex-shrink: 0;
-}
-.closeBtn:focus-visible {
-  outline: 3px solid currentColor;
-  outline-offset: 3px;
-}
-.banner_teachers_day .closeBtn {
-  color: #653a28;
-  background: #fff9;
-  border-color: #653a2840;
-}
-.banner_teachers_day .badge {
-  background: #fff9;
-  border-color: #653a2830;
-}
-.overlay[data-paused="true"] .particle {
-  animation-play-state: paused;
-}
 @media (max-width: 640px) {
   .bannerInner {
-    min-height: 180px;
-    padding: 1.25rem 1rem;
-    align-items: start;
+    padding: 0.5rem 0.75rem;
+    gap: 8px;
   }
   .bannerContent {
-    max-width: 100%;
-    padding-right: 55px;
-  }
-  .controls {
-    position: absolute;
-    right: 10px;
-    top: 10px;
-    flex-direction: column;
-  }
-  .artwork {
-    opacity: 0.3;
-    object-position: 70%;
-  }
-  .title {
-    font-size: 1.4rem;
+    display: block;
   }
   .badge {
-    font-size: 0.6rem;
-  }
-  .message {
-    font-size: 0.78rem;
-  }
-  .particle:nth-child(n + 9) {
     display: none;
+  }
+  .textGroup {
+    display: block;
+  }
+  .title {
+    font-size: 11px;
+    display: block;
+  }
+  .greetingDetails summary {
+    font-size: 10px;
+    min-height: 24px;
+  }
+  .controls {
+    gap: 5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .particle {
+    display: none;
+    animation: none;
+  }
+  :global([data-holiday]) :global([data-holiday-brand]) img {
+    animation: none;
+    filter: none;
   }
 }
