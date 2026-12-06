@@ -65,6 +65,7 @@ import { MaintenanceHandler } from "@/shared/components/layout/MaintenanceHandle
 import { CetHeader } from "@/features/cet/components/CetHeader";
 import { CetFooter } from "@/features/cet/components/CetFooter";
 import { CetTheme } from "@/features/cet/components/CetTheme";
+import { HolidayEffectsGate } from "@/features/setting/components/holiday/HolidayEffectsGate";
 import type { PortalDepartment } from "@/features/department/types/department.types";
 import { getPublishedChrome } from "@/features/chrome/service";
 import { buildFooterNavigationColumns } from "@/features/setting/utils/layout-data";
@@ -194,7 +195,7 @@ export default async function RootLayout({
       latest_articles: articles.slice(0, 20).map((item) => dynamicLink(item.title, `/tin-tuc/${item.slug}`)),
     };
 
-    if (languages.length === 0 || !headerMenu) {
+    if (languages.length === 0 || (!headerMenu && process.env.FRONTEND_THEME !== "cet-v2")) {
       isMaintenance = true;
     }
   } catch (err) {
@@ -303,7 +304,12 @@ export default async function RootLayout({
         <NextIntlClientProvider messages={messages}>
           <RootProviders>
             {process.env.FRONTEND_THEME === "cet-v2" ? (
-              <CetTheme locale={locale}>
+              <CetTheme
+                locale={locale}
+                themePreset={siteSettings?.theme_preset}
+                customThemeColor={siteSettings?.custom_theme_color}
+              >
+                <HolidayEffectsGate effect={siteSettings?.special_effect} locale={locale} />
                 <Suspense fallback={null}>
                   <CetHeader menu={headerMenu} settings={siteSettings} locale={locale} layout={publishedChrome.header} />
                 </Suspense>
@@ -313,9 +319,13 @@ export default async function RootLayout({
                 <ChatWidget />
               </CetTheme>
             ) : <>
-            <Suspense fallback={null}>
-              <FireworksCelebrate />
-            </Suspense>
+            {siteSettings?.special_effect ? (
+              <HolidayEffectsGate effect={siteSettings.special_effect} locale={locale} />
+            ) : (
+              <Suspense fallback={null}>
+                <FireworksCelebrate />
+              </Suspense>
+            )}
             <TopBar initialLanguages={languages} settings={siteSettings} />
             <Header initialMenu={headerMenu} settings={siteSettings} />
             <main className="flex-1 relative bg-gradient-to-b from-[#fcfdfd] via-[#f7faf8]/40 to-[#f6fbf8]/50 overflow-x-clip">

@@ -454,6 +454,9 @@
   padding: 0;
 }
 .notice li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
   padding: 0.65rem 0;
   border-bottom: 1px dashed var(--cet-line);
   font-size: 0.9rem;
@@ -461,6 +464,15 @@
 }
 .notice li:last-child {
   border: 0;
+}
+.noticeItemIcon {
+  flex-shrink: 0;
+  color: var(--cet);
+  margin-top: 0.22rem;
+}
+.noticeItemBody {
+  min-width: 0;
+  flex: 1;
 }
 .notice li a {
   color: var(--cet-ink);
@@ -475,10 +487,12 @@
   text-decoration: underline;
 }
 .notice time {
-  display: block;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
   font-size: 0.78rem;
   color: var(--cet-muted);
-  margin-top: 0.2rem;
+  margin-top: 0.22rem;
 }
 .textLink {
   display: inline-flex;
@@ -768,12 +782,6 @@
 .customChrome .footerBottom {
   overflow-wrap: anywhere;
 }
-.themePicker {
-  position: fixed;
-  bottom: 1rem;
-  left: 1rem;
-  z-index: 60;
-}
 .fab {
   display: grid;
   place-items: center;
@@ -787,67 +795,6 @@
 }
 .fab:hover {
   background: var(--cet-light);
-}
-.themePanel {
-  position: absolute;
-  bottom: 56px;
-  left: 0;
-  width: 240px;
-  max-width: calc(100vw - 2rem);
-  padding: 0.9rem;
-  border: 1px solid var(--cet-line);
-  border-radius: 10px;
-  background: #fff;
-  box-shadow: 0 12px 30px #0003;
-  color: var(--cet-ink);
-}
-.themePanel strong {
-  color: var(--cet);
-  display: block;
-  font-size: 0.9rem;
-  margin-bottom: 0.6rem;
-}
-.themePanel button {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  width: 100%;
-  min-height: 44px;
-  border: 1px solid var(--cet-line);
-  border-radius: 6px;
-  padding: 0.4rem 0.6rem;
-  margin-top: 0.4rem;
-  font-size: 0.85rem;
-  text-align: left;
-}
-.themePanel button[aria-pressed="true"] {
-  border-color: var(--cet);
-  background: var(--cet-soft);
-}
-.themePanel button svg {
-  margin-left: auto;
-}
-.swatch {
-  flex-shrink: 0;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: #860012;
-}
-.swatch[data-colour="wine"] {
-  background: #6d1139;
-}
-.swatch[data-colour="copper"] {
-  background: #7b3a10;
-}
-.swatch[data-colour="vinh"] {
-  background: #0b4f9c;
-}
-.swatch[data-colour="green"] {
-  background: #1d5a46;
-}
-.swatch[data-colour="charcoal"] {
-  background: #3b3436;
 }
 .toTop {
   position: fixed;

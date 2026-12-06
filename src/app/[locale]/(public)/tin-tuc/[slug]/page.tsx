@@ -10,7 +10,7 @@ import { Breadcrumb, BreadcrumbItem } from "@/shared/components/ui/breadcrumb";
 import { constructMetadata, buildArticleSchema, buildBreadcrumbSchema, BASE_URL } from "@/shared/lib/seo";
 import { sanitizeRichHtml, serializeJsonLd } from "@/shared/lib/security";
 import { isCetTheme } from "@/features/cet/utils/theme";
-import { getCetRelatedArticles } from "@/features/cet/services/article-data";
+import { getCetPopularArticles, getCetRelatedArticles } from "@/features/cet/services/article-data";
 import { CetArticleDetail } from "@/features/cet/components/CetArticleDetail";
 
 interface ArticleDetailPageProps {
@@ -170,9 +170,10 @@ export default async function ArticleDetailPage({ params }: ArticleDetailPagePro
   );
 
   if (cet) {
-    const related = categorySlug
-      ? await getCetRelatedArticles(categorySlug, article.id)
-      : [];
+    const [related, popular] = await Promise.all([
+      getCetRelatedArticles(categorySlug, article.id),
+      getCetPopularArticles(article.id),
+    ]);
     // BASE_URL = NEXT_PUBLIC_SITE_URL với giá trị dự phòng tuyệt đối (không bao giờ undefined)
     const siteUrl = BASE_URL.replace(/\/+$/, "");
     const shareUrl = `${siteUrl}/${locale}/${slug}`;
@@ -182,6 +183,7 @@ export default async function ArticleDetailPage({ params }: ArticleDetailPagePro
         <CetArticleDetail
           article={article}
           related={related}
+          popular={popular}
           cleanHtml={cleanHtml}
           locale={locale}
           shareUrl={shareUrl}

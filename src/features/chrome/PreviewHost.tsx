@@ -1,8 +1,9 @@
 "use client";
 
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState, type CSSProperties } from "react";
 import { CetHeader } from "@/features/cet/components/CetHeader";
 import { CetFooter } from "@/features/cet/components/CetFooter";
+import { buildCustomThemeVariables, resolveThemePreset } from "@/features/cet/utils/theme";
 import type { LoadedLayoutData } from "@/features/setting/utils/layout-data";
 import styles from "@/features/cet/cet.module.css";
 import css from "./visibility.module.css";
@@ -17,11 +18,22 @@ export function ChromePreviewHost({
   locale,
   origins,
   data,
+  themeOverride,
+  customColorOverride,
 }: {
   locale: string;
   origins: string[];
   data: LoadedLayoutData;
+  themeOverride?: string;
+  customColorOverride?: string;
 }) {
+  const resolvedTheme = resolveThemePreset(themeOverride ?? data.siteSettings?.theme_preset);
+  const customStyle =
+    resolvedTheme === "custom"
+      ? (buildCustomThemeVariables(
+          customColorOverride ?? data.siteSettings?.custom_theme_color,
+        ) as CSSProperties | undefined)
+      : undefined;
   const [message, setMessage] = useState<PreviewRenderMessage | null>(null);
   const parentOrigin = useRef<string | null>(null);
   const root = useRef<HTMLDivElement>(null);
@@ -88,7 +100,8 @@ export function ChromePreviewHost({
   return (
     <div
       className={`${styles.site} ${css.preview}`}
-      data-cet-theme="red"
+      data-cet-theme={resolvedTheme}
+      style={customStyle}
       ref={root}
       onSubmitCapture={(event) => {
         event.preventDefault();

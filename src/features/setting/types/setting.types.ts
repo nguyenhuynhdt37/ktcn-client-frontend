@@ -1,5 +1,33 @@
 import type { FooterBuilder } from "./footer-builder";
 
+export type ThemePreset =
+  | "red"
+  | "wine"
+  | "copper"
+  | "vinh"
+  | "green"
+  | "charcoal"
+  | "custom";
+
+export type SpecialEffectMode = "off" | "manual" | "scheduled";
+export type SpecialEffectType = "tet" | "noel" | "teachers_day" | "celebration";
+export type SpecialEffectIntensity = "subtle" | "normal";
+
+export interface SpecialEffectConfig {
+  mode: SpecialEffectMode;
+  auto_holiday: boolean;
+  effect_type: SpecialEffectType;
+  intensity: SpecialEffectIntensity;
+  home_only: boolean;
+  show_greeting_banner: boolean;
+  greeting_title_vi: string;
+  greeting_title_en: string;
+  greeting_message_vi: string;
+  greeting_message_en: string;
+  start_date: string | null;
+  end_date: string | null;
+}
+
 export interface FooterLinkItem {
   label_vi: string;
   label_en: string;
@@ -17,6 +45,9 @@ export interface HomeShortcutItem {
 
 export interface SiteSettings {
   footer_builder?: FooterBuilder | null;
+  theme_preset?: ThemePreset;
+  custom_theme_color?: string;
+  special_effect?: SpecialEffectConfig;
   header_logo_width?: number;
   header_logo_height?: number;
   header_logo_object_key?: string | null;

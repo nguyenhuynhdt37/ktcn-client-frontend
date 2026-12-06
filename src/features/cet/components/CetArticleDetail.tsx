@@ -8,7 +8,7 @@ import type {
 } from "@/features/article/types/article.types";
 import { CetLink } from "./CetLink";
 import { CetPageHeader } from "./CetPageHeader";
-import { CetSideCard } from "./CetSideCard";
+import { CetArticleLinks } from "./CetArticleLinks";
 import base from "../cet.module.css";
 import styles from "../cet-inner.module.css";
 
@@ -17,12 +17,14 @@ const ABOUT_CATEGORY_SLUGS = ["gioi-thieu", "lich-su-phat-trien", "chuc-nang-nhi
 export function CetArticleDetail({
   article,
   related,
+  popular,
   cleanHtml,
   locale,
   shareUrl,
 }: {
   article: PortalArticleDetail;
   related: PortalArticleListResponse[];
+  popular: PortalArticleListResponse[];
   cleanHtml: string;
   locale: string;
   shareUrl: string;
@@ -53,7 +55,7 @@ export function CetArticleDetail({
     <>
       <CetPageHeader title={title} crumbs={crumbs} locale={locale} hideTitle />
       <div
-        className={`${base.container} ${styles.layout} ${related.length > 0 ? "" : styles.layoutSingle}`}
+        className={`${base.container} ${styles.layout} ${popular.length > 0 ? "" : styles.layoutSingle}`}
       >
         <article className={styles.articleMain}>
           {categoryName && <span className={styles.categoryPill}>{categoryName}</span>}
@@ -145,21 +147,20 @@ export function CetArticleDetail({
               </li>
             </ul>
           </div>
+          <CetArticleLinks
+            title={isEn ? "Related news" : "Tin liên quan"}
+            articles={related}
+            locale={locale}
+          />
         </article>
 
-        {related.length > 0 && (
+        {popular.length > 0 && (
           <aside aria-label={isEn ? "Sidebar" : "Thanh bên"}>
-            <CetSideCard title={isEn ? "Related news" : "Tin liên quan"}>
-              <ul className={styles.sideList}>
-                {related.map((item) => (
-                  <li key={item.id}>
-                    <CetLink href={`/tin-tuc/${item.slug}`} locale={locale}>
-                      {sentenceCaseTitle(getLocalizedField<string>(item, "title", locale), locale)}
-                    </CetLink>
-                  </li>
-                ))}
-              </ul>
-            </CetSideCard>
+            <CetArticleLinks
+              title={isEn ? "Most read" : "Đọc nhiều"}
+              articles={popular}
+              locale={locale}
+            />
           </aside>
         )}
       </div>

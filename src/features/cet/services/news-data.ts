@@ -3,6 +3,8 @@ import type { PortalArticleListResponse } from "@/features/article/types/article
 import { categoryService } from "@/features/category/services/categoryService";
 import { buildCategoryPills, CET_HIDDEN_CATEGORY_SLUGS, type CategoryPill } from "../utils/inner";
 
+import { getCetPopularArticles } from "./article-data";
+
 export type CetNewsFilters = { q: string; category: string; tag: string; page: number };
 
 export type CetNewsData = {
@@ -32,13 +34,7 @@ export async function getCetNewsData(filters: CetNewsFilters): Promise<CetNewsDa
       sortDir: "desc",
     }),
     categoryService.getCategoryTree(),
-    articleService.getLatestArticles({
-      page: 1,
-      pageSize: 5,
-      excludeCategorySlugs: CET_HIDDEN_CATEGORY_SLUGS,
-      sortBy: "view_count",
-      sortDir: "desc",
-    }),
+    getCetPopularArticles(),
   ]);
 
   return {
@@ -47,7 +43,7 @@ export async function getCetNewsData(filters: CetNewsFilters): Promise<CetNewsDa
     totalPages: articles?.total_pages ?? 1,
     totalItems: articles?.total_items ?? 0,
     pills: buildCategoryPills(tree ?? [], normalized.category),
-    popular: popular?.items ?? [],
+    popular,
     filters: normalized,
     unavailable: articles === null,
   };

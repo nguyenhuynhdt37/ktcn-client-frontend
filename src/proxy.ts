@@ -8,7 +8,7 @@ import { parsePreviewOrigins } from "./features/chrome/preview-protocol";
 const intlMiddleware = createMiddleware(routing);
 
 export function proxy(request: NextRequest) {
-  const { pathname, search } = request.nextUrl;
+  const { pathname } = request.nextUrl;
   if (pathname === "/builder-preview" || pathname === "/builder-preview/") {
     const origins = parsePreviewOrigins(process.env.BUILDER_PREVIEW_ADMIN_ORIGINS, process.env.NODE_ENV);
     const requestHeaders = new Headers(request.headers);
@@ -21,25 +21,6 @@ export function proxy(request: NextRequest) {
     response.headers.set("X-Content-Type-Options", "nosniff");
     response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
     return response;
-  }
-
-  // Xử lý chuyển hướng từ đường dẫn cũ /tin-tuc sang cấu trúc mới /tim-kiem và /[slug] để tương thích ngược
-  const tinTucPattern = /^\/(vi|en)?\/?tin-tuc(\/.*)?$/;
-  const match = pathname.match(tinTucPattern);
-
-  if (match) {
-    const locale = match[1] || "vi";
-    const subPath = match[2];
-
-    if (!subPath || subPath === "/") {
-      const targetPath = locale === "en" ? "/en/search" : "/vi/tim-kiem";
-      const redirectUrl = new URL(`${targetPath}${search}`, request.url);
-      return NextResponse.redirect(redirectUrl, { status: 301 });
-    } else {
-      const slug = subPath.substring(1);
-      const redirectUrl = new URL(`/${locale}/${slug}${search}`, request.url);
-      return NextResponse.redirect(redirectUrl, { status: 301 });
-    }
   }
 
   // 1. Giả lập kiểm tra Auth cho các trang admin

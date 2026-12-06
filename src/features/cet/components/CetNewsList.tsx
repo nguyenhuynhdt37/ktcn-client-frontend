@@ -4,6 +4,7 @@ import { getLocalizedField, formatDate } from "@/features/article/utils/map-arti
 import type { PortalArticleListResponse } from "@/features/article/types/article.types";
 import type { CetNewsData, CetNewsFilters } from "../services/news-data";
 import { isAllPillActive, pageNumbers, sentenceCaseTitle } from "../utils/inner";
+import { CetArticleLinks } from "./CetArticleLinks";
 import { CetLink } from "./CetLink";
 import { CetPageHeader } from "./CetPageHeader";
 import { CetSideCard } from "./CetSideCard";
@@ -217,31 +218,11 @@ export function CetNewsList({ data, locale }: { data: CetNewsData; locale: strin
         </div>
 
         <aside aria-label={isEn ? "Sidebar" : "Thanh bên"}>
-          {popular.length > 0 && (
-            <CetSideCard title={isEn ? "Most read" : "Đọc nhiều"}>
-              <ul className={styles.sideList}>
-                {popular.map((item) => (
-                  <li key={item.id}>
-                    <CetLink
-                      className={styles.sideItem}
-                      href={`/tin-tuc/${item.slug}`}
-                      locale={locale}
-                    >
-                      <span>
-                        {sentenceCaseTitle(getLocalizedField<string>(item, "title", locale), locale)}
-                      </span>
-                      {item.published_at && (
-                        <time className={styles.sideDate} dateTime={item.published_at}>
-                          <CalendarDays size={12} aria-hidden="true" />
-                          {formatDate(item.published_at, locale)}
-                        </time>
-                      )}
-                    </CetLink>
-                  </li>
-                ))}
-              </ul>
-            </CetSideCard>
-          )}
+          <CetArticleLinks
+            title={isEn ? "Most read" : "Đọc nhiều"}
+            articles={popular}
+            locale={locale}
+          />
           <CetSideCard title={isEn ? "Quick links" : "Liên kết nhanh"}>
             <ul className={styles.sideList}>
               {quickLinks.map((link) => (

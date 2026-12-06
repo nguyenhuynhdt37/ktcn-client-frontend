@@ -13,6 +13,7 @@ import {
   FileText,
   GraduationCap,
   Mail,
+  Megaphone,
   MessageCircle,
   Network,
   Users,
@@ -118,10 +119,16 @@ export function CetHome({ data, locale }: { data: CetHomeData; locale: string })
             <ul>
               {notices.map((item) => (
                 <li key={item.id}>
-                  <CetLink href={`/tin-tuc/${item.slug}`} locale={locale}>
-                    {sentenceCaseTitle(getLocalizedField<string>(item, "title", locale), locale)}
-                  </CetLink>
-                  <time dateTime={item.published_at}>{formatDate(item.published_at, locale)}</time>
+                  <Megaphone size={15} aria-hidden="true" className={styles.noticeItemIcon} />
+                  <div className={styles.noticeItemBody}>
+                    <CetLink href={`/tin-tuc/${item.slug}`} locale={locale}>
+                      {sentenceCaseTitle(getLocalizedField<string>(item, "title", locale), locale)}
+                    </CetLink>
+                    <time dateTime={item.published_at}>
+                      <CalendarDays size={12} aria-hidden="true" />
+                      {formatDate(item.published_at, locale)}
+                    </time>
+                  </div>
                 </li>
               ))}
             </ul>

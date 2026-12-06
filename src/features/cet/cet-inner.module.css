@@ -129,11 +129,24 @@
   color: var(--cet);
 }
 .sideList a.sideItem {
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 0.55rem;
+  padding-block: 0.6rem;
+}
+.sideItemIcon {
+  flex-shrink: 0;
+  color: var(--cet);
+  margin-top: 0.22rem;
+}
+.sideItemBody {
+  display: flex;
   flex-direction: column;
   align-items: flex-start;
-  justify-content: center;
-  gap: 0.2rem;
-  padding-block: 0.6rem;
+  gap: 0.22rem;
+  min-width: 0;
+  flex: 1;
 }
 .sideDate {
   display: inline-flex;
