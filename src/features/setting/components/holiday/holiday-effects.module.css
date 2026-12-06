@@ -14,7 +14,9 @@
 .bannerInner {
   max-width: 1240px;
   margin-inline: auto;
-  padding: 0.55rem 1rem;
+  padding: 1.5rem 1.25rem;
+  min-height: 170px;
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -52,8 +54,10 @@
 }
 
 .title {
-  font-size: 0.86rem;
-  font-weight: 700;
+  font-size: clamp(1.35rem, 2.4vw, 2rem);
+  font-family: Georgia, serif;
+  font-weight: 500;
+  text-wrap: balance;
   line-height: 1.35;
 }
 
@@ -68,8 +72,8 @@
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 40px;
+  height: 40px;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.25);
   background: rgba(255, 255, 255, 0.1);
@@ -86,7 +90,11 @@
   inset-block-end: 1rem;
   inset-inline-start: 1rem;
   z-index: 66;
-  background: var(--cet-dark, #5a000c);
+  display: flex;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 999px;
+  background: #681327;
 }
 
 .floatingClose:hover {
@@ -96,7 +104,7 @@
 .overlay {
   position: fixed;
   inset: 0;
-  z-index: 65;
+  z-index: 40;
   pointer-events: none;
   overflow: hidden;
 }
@@ -164,5 +172,100 @@
   .particle {
     display: none !important;
     animation: none !important;
+  }
+}
+
+.artwork {
+  object-fit: cover;
+  object-position: center;
+  pointer-events: none;
+}
+.banner {
+  isolation: isolate;
+  overflow: hidden;
+  background: #681327;
+}
+.banner_noel {
+  background: #103d39;
+  color: #fff7de;
+}
+.banner_teachers_day {
+  background: #f7eddc;
+  color: #653a28;
+}
+.banner_celebration {
+  background: #142b49;
+  color: #fff0c4;
+}
+.bannerContent {
+  max-width: 75%;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 12px;
+}
+.textGroup {
+  display: block;
+}
+.message {
+  max-width: 660px;
+  margin-top: 8px;
+  color: inherit;
+  opacity: 0.9;
+  font-size: 0.85rem;
+  line-height: 1.65;
+}
+.controls {
+  display: flex;
+  gap: 6px;
+  align-self: flex-start;
+  flex-shrink: 0;
+}
+.closeBtn:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+.banner_teachers_day .closeBtn {
+  color: #653a28;
+  background: #fff9;
+  border-color: #653a2840;
+}
+.banner_teachers_day .badge {
+  background: #fff9;
+  border-color: #653a2830;
+}
+.overlay[data-paused="true"] .particle {
+  animation-play-state: paused;
+}
+@media (max-width: 640px) {
+  .bannerInner {
+    min-height: 180px;
+    padding: 1.25rem 1rem;
+    align-items: start;
+  }
+  .bannerContent {
+    max-width: 100%;
+    padding-right: 55px;
+  }
+  .controls {
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    flex-direction: column;
+  }
+  .artwork {
+    opacity: 0.3;
+    object-position: 70%;
+  }
+  .title {
+    font-size: 1.4rem;
+  }
+  .badge {
+    font-size: 0.6rem;
+  }
+  .message {
+    font-size: 0.78rem;
+  }
+  .particle:nth-child(n + 9) {
+    display: none;
   }
 }

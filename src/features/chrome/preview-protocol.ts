@@ -2,6 +2,21 @@ import { z } from "zod";
 import { chromeLayoutSchema } from "./schema.ts";
 
 export const PREVIEW_SOURCE = "ktcn-chrome-preview";
+const helloSchema = z
+  .object({ source: z.literal(PREVIEW_SOURCE), type: z.literal("hello") })
+  .strict();
+export function isPreviewHello(
+  event: { origin: string; source: unknown; data: unknown },
+  parent: unknown,
+  origins: readonly string[],
+): boolean {
+  return (
+    !!parent &&
+    event.source === parent &&
+    origins.includes(event.origin) &&
+    helloSchema.safeParse(event.data).success
+  );
+}
 export function parsePreviewOrigins(
   raw: string | undefined,
   nodeEnv: string | undefined,
@@ -61,7 +76,12 @@ export function checkPreviewMessage(
   // Browser extensions and other scripts in the admin tab can also post into this frame.
   // Only answer messages that claim to be builder render requests; ignore the rest silently.
   const data = event.data as { source?: unknown; type?: unknown } | null;
-  if (typeof data !== "object" || data === null || data.source !== PREVIEW_SOURCE || data.type !== "render")
+  if (
+    typeof data !== "object" ||
+    data === null ||
+    data.source !== PREVIEW_SOURCE ||
+    data.type !== "render"
+  )
     return { message: null, reason: "" };
   const parsed = renderMessageSchema.safeParse(event.data);
   if (parsed.success) return { message: parsed.data, reason: "" };

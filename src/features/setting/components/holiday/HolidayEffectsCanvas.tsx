@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { Sparkles, X } from "lucide-react";
+import { Pause, Play, Sparkles, X } from "lucide-react";
+import Image from "next/image";
 import type { Fireworks } from "fireworks-js";
 import type { ResolvedSpecialEffect } from "../../utils/special-effect";
 import styles from "./holiday-effects.module.css";
@@ -47,6 +48,11 @@ function readSessionFlag(key: string): boolean {
   }
 }
 
+function subscribeVisibility(callback: () => void) {
+  document.addEventListener("visibilitychange", callback);
+  return () => document.removeEventListener("visibilitychange", callback);
+}
+
 export function HolidayEffectsCanvas({
   effect,
   locale,
@@ -59,9 +65,14 @@ export function HolidayEffectsCanvas({
     getReducedMotionSnapshot,
     () => false,
   );
-  const [dismissed, setDismissed] = useState<boolean>(() =>
-    readSessionFlag(effect.dismissKey),
+  const hidden = useSyncExternalStore(
+    subscribeVisibility,
+    () => document.hidden,
+    () => true,
   );
+  const [paused, setPaused] = useState(false);
+  const motionStopped = reducedMotion || paused || hidden;
+  const [dismissed, setDismissed] = useState<boolean>(() => readSessionFlag(effect.dismissKey));
   const [playFireworks, setPlayFireworks] = useState<boolean>(() => {
     if (effect.effectType !== "tet" && effect.effectType !== "celebration") {
       return false;
@@ -72,7 +83,7 @@ export function HolidayEffectsCanvas({
   const fwContainerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (!playFireworks || reducedMotion || !fwContainerRef.current) return;
+    if (!playFireworks || motionStopped || !fwContainerRef.current) return;
     try {
       window.sessionStorage.setItem(`${effect.dismissKey}_fw`, "1");
     } catch {
@@ -84,38 +95,43 @@ export function HolidayEffectsCanvas({
     let instance: Fireworks | null = null;
     const stopTimer = window.setTimeout(() => setPlayFireworks(false), 5500);
 
-    void import("fireworks-js").then(({ Fireworks: FireworksCtor }) => {
-      if (cancelled) return;
-      instance = new FireworksCtor(container, {
-        autoresize: true,
-        opacity: 0.78,
-        acceleration: 1.04,
-        friction: 0.98,
-        gravity: 1.35,
-        particles: effect.intensity === "normal" ? 55 : 38,
-        traceLength: 3,
-        traceSpeed: 14,
-        explosion: 4.8,
-        intensity: effect.intensity === "normal" ? 16 : 10,
-        flickering: 40,
-        lineStyle: "round",
-        delay: { min: 35, max: 65 },
-        rocketsPoint: { min: 25, max: 75 },
-        sound: { enabled: false },
+    void import("fireworks-js")
+      .then(({ Fireworks: FireworksCtor }) => {
+        if (cancelled) return;
+        instance = new FireworksCtor(container, {
+          autoresize: true,
+          opacity: 0.78,
+          acceleration: 1.04,
+          friction: 0.98,
+          gravity: 1.35,
+          particles: effect.intensity === "normal" ? 55 : 38,
+          traceLength: 3,
+          traceSpeed: 14,
+          explosion: 4.8,
+          intensity: effect.intensity === "normal" ? 16 : 10,
+          flickering: 40,
+          lineStyle: "round",
+          delay: { min: 35, max: 65 },
+          rocketsPoint: { min: 25, max: 75 },
+          sound: { enabled: false },
+        });
+        instance.start();
+      })
+      .catch(() => {
+        // Decorative animation is optional; a failed chunk must never break the page.
+        if (!cancelled) setPlayFireworks(false);
       });
-      instance.start();
-    });
 
     return () => {
       cancelled = true;
       window.clearTimeout(stopTimer);
-      instance?.stop();
+      instance?.stop(true);
     };
-  }, [playFireworks, reducedMotion, effect.dismissKey, effect.intensity]);
+  }, [playFireworks, motionStopped, effect.dismissKey, effect.intensity]);
 
   const particleCount = useMemo(() => {
     if (dismissed || reducedMotion || effect.effectType === "celebration") return 0;
-    return effect.intensity === "normal" ? 22 : 12;
+    return effect.intensity === "normal" ? 14 : 8;
   }, [dismissed, reducedMotion, effect.effectType, effect.intensity]);
 
   const particles = useMemo(() => buildParticles(particleCount), [particleCount]);
@@ -133,15 +149,30 @@ export function HolidayEffectsCanvas({
   const showBanner = effect.showGreetingBanner && !dismissed;
   const showAnimation = particles.length > 0 || (playFireworks && !reducedMotion);
   const stopLabel = locale === "en" ? "Turn off holiday effects" : "Tắt hiệu ứng ngày lễ";
+  const pauseLabel =
+    locale === "en"
+      ? paused
+        ? "Play animation"
+        : "Pause animation"
+      : paused
+        ? "Phát hiệu ứng"
+        : "Tạm dừng hiệu ứng";
   if (!showBanner && !showAnimation) return null;
 
   return (
     <>
       {showBanner && (
         <aside
-          className={styles.banner}
+          className={`${styles.banner} ${styles[`banner_${effect.effectType}`]}`}
           aria-label={locale === "en" ? "Holiday greeting" : "Lời chúc sự kiện"}
         >
+          <Image
+            src={`/holiday-art/${effect.effectType}.svg`}
+            fill
+            sizes="100vw"
+            alt=""
+            className={styles.artwork}
+          />
           <div className={styles.bannerInner}>
             <div className={styles.bannerContent}>
               <span className={styles.badge}>
@@ -153,32 +184,59 @@ export function HolidayEffectsCanvas({
                 <p className={styles.message}>{effect.message}</p>
               </div>
             </div>
-            <button
-              type="button"
-              className={styles.closeBtn}
-              onClick={dismissEffect}
-              aria-label={stopLabel}
-            >
-              <X size={16} aria-hidden="true" />
-            </button>
+            <div className={styles.controls}>
+              {!reducedMotion && (
+                <button
+                  type="button"
+                  className={styles.closeBtn}
+                  onClick={() => setPaused(!paused)}
+                  aria-label={pauseLabel}
+                  aria-pressed={paused}
+                >
+                  {paused ? (
+                    <Play size={16} aria-hidden="true" />
+                  ) : (
+                    <Pause size={16} aria-hidden="true" />
+                  )}
+                </button>
+              )}
+              <button
+                type="button"
+                className={styles.closeBtn}
+                onClick={dismissEffect}
+                aria-label={stopLabel}
+              >
+                <X size={16} aria-hidden="true" />
+              </button>
+            </div>
           </div>
         </aside>
       )}
 
       {showAnimation && !showBanner && (
-        <button
-          type="button"
-          className={`${styles.closeBtn} ${styles.floatingClose}`}
-          onClick={dismissEffect}
-          aria-label={stopLabel}
-          title={stopLabel}
-        >
-          <X size={16} aria-hidden="true" />
-        </button>
+        <div className={styles.floatingClose}>
+          <button
+            type="button"
+            className={styles.closeBtn}
+            onClick={() => setPaused(!paused)}
+            aria-label={pauseLabel}
+            aria-pressed={paused}
+          >
+            {paused ? <Play size={16} /> : <Pause size={16} />}
+          </button>
+          <button
+            type="button"
+            className={styles.closeBtn}
+            onClick={dismissEffect}
+            aria-label={stopLabel}
+          >
+            <X size={16} />
+          </button>
+        </div>
       )}
 
       {showAnimation && (
-        <div className={styles.overlay} aria-hidden="true">
+        <div className={styles.overlay} aria-hidden="true" data-paused={motionStopped}>
           {particles.map((p) => (
             <span
               key={p.id}
@@ -194,7 +252,7 @@ export function HolidayEffectsCanvas({
               }}
             />
           ))}
-          {playFireworks && !reducedMotion && (
+          {playFireworks && !motionStopped && (
             <div ref={fwContainerRef} className={styles.fireworks} />
           )}
         </div>

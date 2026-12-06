@@ -10,6 +10,7 @@ import css from "./visibility.module.css";
 import { measurePreviewHeight } from "./preview-height";
 import {
   PREVIEW_SOURCE,
+  isPreviewHello,
   checkPreviewMessage,
   type PreviewRenderMessage,
 } from "./preview-protocol";
@@ -30,9 +31,8 @@ export function ChromePreviewHost({
   const resolvedTheme = resolveThemePreset(themeOverride ?? data.siteSettings?.theme_preset);
   const customStyle =
     resolvedTheme === "custom"
-      ? (buildCustomThemeVariables(
-          customColorOverride ?? data.siteSettings?.custom_theme_color,
-        ) as CSSProperties | undefined)
+      ? (buildCustomThemeVariables(customColorOverride ?? data.siteSettings?.custom_theme_color) as
+          CSSProperties | undefined)
       : undefined;
   const [message, setMessage] = useState<PreviewRenderMessage | null>(null);
   const parentOrigin = useRef<string | null>(null);
@@ -45,10 +45,17 @@ export function ChromePreviewHost({
   useEffect(() => {
     function receive(event: MessageEvent) {
       if (event.source !== window.parent || !origins.includes(event.origin)) return;
+      if (isPreviewHello(event, window.parent, origins)) {
+        window.parent.postMessage({ source: PREVIEW_SOURCE, type: "ready" }, event.origin);
+        return;
+      }
       const { message: parsed, reason } = checkPreviewMessage(event, window.parent, origins);
       if (!parsed) {
         if (!reason) return; // not a builder render request
-        window.parent.postMessage({ source: PREVIEW_SOURCE, type: "rejected", reason }, event.origin);
+        window.parent.postMessage(
+          { source: PREVIEW_SOURCE, type: "rejected", reason },
+          event.origin,
+        );
         return;
       }
       parentOrigin.current = event.origin;
