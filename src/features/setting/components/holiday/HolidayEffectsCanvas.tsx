@@ -1,9 +1,16 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { Sparkles, TreePine, X } from "lucide-react";
+import { BookOpen, Flower2, GraduationCap, TreePine, X } from "lucide-react";
 import type { ResolvedSpecialEffect } from "../../utils/special-effect";
 import styles from "./holiday-effects.module.css";
+
+const holidayIcons = {
+  tet: Flower2,
+  noel: TreePine,
+  teachers_day: BookOpen,
+  celebration: GraduationCap,
+};
 
 interface ParticleSpec {
   id: number;
@@ -101,7 +108,7 @@ export function HolidayEffectsCanvas({
 
   const showBanner = effect.showGreetingBanner && !dismissed;
   const showAnimation = particles.length > 0;
-  const BadgeIcon = effect.effectType === "noel" ? TreePine : Sparkles;
+  const BadgeIcon = holidayIcons[effect.effectType];
   const stopLabel = locale === "en" ? "Turn off holiday effects" : "Tắt hiệu ứng ngày lễ";
   if (dismissed) return null;
 
