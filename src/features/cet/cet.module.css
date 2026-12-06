@@ -121,6 +121,33 @@
 .topbar a:hover {
   text-decoration: underline;
 }
+.adminLogin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 4px 10px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  color: var(--cet);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.adminLogin:hover {
+  background: #ffffff20;
+}
+.loginOnly {
+  display: flex;
+  justify-content: flex-end;
+  padding-block: 4px;
+}
+.adminLogin:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
 .languages {
   display: flex;
   align-items: center;
@@ -958,6 +985,17 @@
   }
   .topbar > .container {
     gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .topLinks {
+    gap: 6px;
+    margin-left: auto;
+  }
+  .topLinks > .adminLogin {
+    display: inline-flex !important;
+    min-height: 32px;
+    padding: 3px 6px;
+    font-size: 11px;
   }
   .contacts {
     gap: 0.25rem;

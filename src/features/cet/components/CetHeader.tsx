@@ -3,7 +3,7 @@
 import { Children, Fragment, useState, useRef, useEffect, type FormEvent } from "react";
 import { useRouter, usePathname } from "@/i18n/routing";
 import { useSearchParams, useParams } from "next/navigation";
-import { Home, Menu, X, ChevronDown } from "lucide-react";
+import { Home, Menu, X, ChevronDown, LogIn } from "lucide-react";
 import type {
   PortalMenuTreeResponse,
   PortalMenuItemTreeNode,
@@ -13,6 +13,7 @@ import { resolveMenuUrl } from "@/features/menu/utils/resolve-menu-url";
 import { getLocalizedField } from "@/features/article/utils/map-article";
 import { CetLink } from "./CetLink";
 import { languageSwitchTarget } from "../utils/links";
+import { adminLoginUrl } from "../utils/admin-login";
 import styles from "../cet.module.css";
 import { defaultLayouts, isCustomLayout } from "@/features/chrome/defaults";
 import { validLayout, type ChromeLayout, type ChromeBlock } from "@/features/chrome/schema";
@@ -115,6 +116,19 @@ export function CetHeader({
   }
   const isEn = locale === "en";
   const config = validLayout(layout, "header") ?? defaultLayouts.header;
+  const hasTopbar = config.rows.some((row) => row.kind === "topbar");
+  const loginLink = (
+    <a
+      className={styles.adminLogin}
+      href={adminLoginUrl(process.env.NEXT_PUBLIC_SITE_URL)}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={isEn ? "Sign in to Admin (opens in a new tab)" : "Đăng nhập Admin (mở tab mới)"}
+    >
+      <LogIn size={14} aria-hidden="true" />
+      <span>{isEn ? "Sign in" : "Đăng nhập"}</span>
+    </a>
+  );
   const custom = isCustomLayout(config);
   const searchBlock = config.rows
     .flatMap((row) => row.zones.flatMap((zone) => zone.blocks))
@@ -382,6 +396,7 @@ export function CetHeader({
               return (
                 <div key={zone.id} className={index === 0 ? styles.contacts : styles.topLinks}>
                   {blocks}
+                  {index === row.zones.length - 1 && loginLink}
                 </div>
               );
             if (!blocks.length) return null;
@@ -405,6 +420,7 @@ export function CetHeader({
               );
             return <Fragment key={zone.id}>{blocks}</Fragment>;
           })}
+          {!hasTopbar && row.kind === "brandbar" && loginLink}
         </div>
       </div>
     );
@@ -415,6 +431,11 @@ export function CetHeader({
         <a className={styles.skipLink} href="#cet-main">
           {isEn ? "Skip to content" : "Đến nội dung chính"}
         </a>
+        {!hasTopbar && !brandbar && (
+          <div className={styles.topbar}>
+            <div className={`${styles.container} ${styles.loginOnly}`}>{loginLink}</div>
+          </div>
+        )}
         {config.rows.filter((row) => row.kind !== "navbar").map(renderRow)}
       </header>
       {config.rows.filter((row) => row.kind === "navbar").map(renderRow)}
