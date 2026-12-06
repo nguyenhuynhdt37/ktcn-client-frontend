@@ -106,6 +106,7 @@ function Brand({ block, ctx }: { block: ChromeBlock; ctx: ChromeBlockContext }) 
           />
         )}
         <span data-holiday-decoration aria-hidden="true" />
+        <span data-holiday-tree aria-hidden="true" />
       </span>
       {block.show_title && (
         <div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { Pause, Play, Sparkles, X } from "lucide-react";
+import { Sparkles, X } from "lucide-react";
 import type { ResolvedSpecialEffect } from "../../utils/special-effect";
 import styles from "./holiday-effects.module.css";
 
@@ -18,9 +18,9 @@ function buildParticles(count: number): ParticleSpec[] {
   return Array.from({ length: count }, (_, i) => ({
     id: i,
     left: `${((i * 37 + 11) % 96) + 2}%`,
-    delay: `${((i * 1.7) % 9).toFixed(1)}s`,
+    delay: `${(-((i * 1.7) % 14)).toFixed(1)}s`,
     duration: `${10 + ((i * 2.3) % 8)}s`,
-    size: `${9 + (i % 5) * 2}px`,
+    size: `${12 + (i % 5) * 3}px`,
     variant: i % 2 === 0 ? "primary" : "alt",
   }));
 }
@@ -68,8 +68,7 @@ export function HolidayEffectsCanvas({
     () => document.hidden,
     () => true,
   );
-  const [paused, setPaused] = useState(false);
-  const motionStopped = reducedMotion || paused || hidden;
+  const motionStopped = reducedMotion || hidden;
   const [dismissed, setDismissed] = useState<boolean>(() => readSessionFlag(effect.dismissKey));
   const marker = useRef<HTMLSpanElement | null>(null);
   useEffect(() => {
@@ -85,8 +84,9 @@ export function HolidayEffectsCanvas({
 
   const particleCount = useMemo(() => {
     if (dismissed || reducedMotion) return 0;
+    if (effect.effectType === "noel") return effect.intensity === "normal" ? 40 : 28;
     return effect.intensity === "normal" ? 24 : 14;
-  }, [dismissed, reducedMotion, effect.intensity]);
+  }, [dismissed, reducedMotion, effect.effectType, effect.intensity]);
 
   const particles = useMemo(() => buildParticles(particleCount), [particleCount]);
 
@@ -102,14 +102,6 @@ export function HolidayEffectsCanvas({
   const showBanner = effect.showGreetingBanner && !dismissed;
   const showAnimation = particles.length > 0;
   const stopLabel = locale === "en" ? "Turn off holiday effects" : "Tắt hiệu ứng ngày lễ";
-  const pauseLabel =
-    locale === "en"
-      ? paused
-        ? "Play animation"
-        : "Pause animation"
-      : paused
-        ? "Phát hiệu ứng"
-        : "Tạm dừng hiệu ứng";
   if (dismissed) return null;
 
   return (
@@ -125,6 +117,7 @@ export function HolidayEffectsCanvas({
         <aside
           className={`${styles.banner} ${styles[`banner_${effect.effectType}`] ?? ""}`}
           aria-label={locale === "en" ? "Holiday greeting" : "Lời chúc sự kiện"}
+          data-paused={motionStopped}
         >
           <div className={styles.bannerInner}>
             <div className={styles.bannerContent}>
@@ -133,7 +126,17 @@ export function HolidayEffectsCanvas({
                 {effect.badge}
               </span>
               <div className={styles.textGroup}>
-                <strong className={styles.title}>{effect.title}</strong>
+                <div className={styles.ticker}>
+                  <div
+                    className={styles.tickerTrack}
+                    style={{ animationDuration: `${Math.max(20, effect.title.length * 0.35)}s` }}
+                  >
+                    <strong className={styles.title}>{effect.title}</strong>
+                    <span className={styles.title} aria-hidden="true">
+                      {effect.title}
+                    </span>
+                  </div>
+                </div>
                 <details className={styles.greetingDetails}>
                   <summary>{locale === "en" ? "Read greeting" : "Xem lời chúc"}</summary>
                   <p className={styles.message}>{effect.message}</p>
@@ -141,28 +144,13 @@ export function HolidayEffectsCanvas({
               </div>
             </div>
             <div className={styles.controls}>
-              {!reducedMotion && (
-                <button
-                  type="button"
-                  className={styles.closeBtn}
-                  onClick={() => setPaused(!paused)}
-                  aria-label={pauseLabel}
-                  aria-pressed={paused}
-                >
-                  {paused ? (
-                    <Play size={16} aria-hidden="true" />
-                  ) : (
-                    <Pause size={16} aria-hidden="true" />
-                  )}
-                </button>
-              )}
               <button
                 type="button"
                 className={styles.closeBtn}
                 onClick={dismissEffect}
                 aria-label={stopLabel}
               >
-                <X size={16} aria-hidden="true" />
+                <X size={13} strokeWidth={1.5} aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -171,24 +159,13 @@ export function HolidayEffectsCanvas({
 
       {!showBanner && (
         <div className={styles.floatingClose}>
-          {!reducedMotion && (
-            <button
-              type="button"
-              className={styles.closeBtn}
-              onClick={() => setPaused(!paused)}
-              aria-label={pauseLabel}
-              aria-pressed={paused}
-            >
-              {paused ? <Play size={16} /> : <Pause size={16} />}
-            </button>
-          )}
           <button
             type="button"
             className={styles.closeBtn}
             onClick={dismissEffect}
             aria-label={stopLabel}
           >
-            <X size={16} />
+            <X size={13} strokeWidth={1.5} aria-hidden="true" />
           </button>
         </div>
       )}
@@ -207,6 +184,7 @@ export function HolidayEffectsCanvas({
                 animationDuration: p.duration,
                 width: p.size,
                 height: p.size,
+                fontSize: p.size,
               }}
             >
               {effect.effectType === "noel" ? "❄" : effect.effectType === "celebration" ? "✦" : "✿"}
