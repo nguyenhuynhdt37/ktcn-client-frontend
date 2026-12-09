@@ -8,6 +8,7 @@ import type { LoadedLayoutData } from "@/features/setting/utils/layout-data";
 import styles from "@/features/cet/cet.module.css";
 import css from "./visibility.module.css";
 import { measurePreviewHeight } from "./preview-height";
+import { readBlockLinks } from "./preview-content";
 import {
   PREVIEW_SOURCE,
   isPreviewHello,
@@ -72,11 +73,20 @@ export function ChromePreviewHost({
     element
       .querySelectorAll("[data-chrome-selected]")
       .forEach((block) => block.removeAttribute("data-chrome-selected"));
-    if (message?.mode === "edit" && message.selectedId) {
+    if (message?.mode === "edit" && message.selectedId && parentOrigin.current) {
+      const selected: HTMLElement[] = [];
       element.querySelectorAll<HTMLElement>("[data-chrome-block]").forEach((block) => {
-        if (block.dataset.chromeBlock === message.selectedId)
+        if (block.dataset.chromeBlock === message.selectedId) {
           block.setAttribute("data-chrome-selected", "true");
+          selected.push(block);
+        }
       });
+      window.parent.postMessage({
+        source: PREVIEW_SOURCE,
+        type: "content",
+        blockId: message.selectedId,
+        links: readBlockLinks(selected),
+      }, parentOrigin.current);
     }
     const publish = () => {
       const nav = element.querySelector(`.${styles.mainnav}`);

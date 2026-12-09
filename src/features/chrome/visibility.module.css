@@ -74,8 +74,15 @@
 .customColor.customColor :is(h2, p, a, div, button, input, summary, svg) {
   color: var(--chrome-color);
 }
-.customFont :is(h2, p, a, div, input, summary) {
+.customFont.customFont :is(h2, p, a, div, input, span, summary, button) {
   font-size: inherit;
+}
+.customFamily.customFamily :is(h2, p, a, div, input, span, summary, button) {
+  font-family: inherit;
+}
+.customColor input::placeholder {
+  color: var(--chrome-color);
+  opacity: 1;
 }
 .button {
   display: inline-block;

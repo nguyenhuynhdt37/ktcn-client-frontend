@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- Builder media uses administrator URLs and object keys. */
 import { Fragment, type FormEvent, type ReactNode } from "react";
 import Image from "next/image";
-import { Phone, Mail, MapPin, Globe, Facebook, ChevronRight, Search } from "lucide-react";
+import { Phone, Mail, MapPin, Globe, Facebook, ChevronRight, Search, LogIn } from "lucide-react";
 import type { SiteSettings, FooterLinkItem } from "@/features/setting/types/setting.types";
 import type { PortalDepartment } from "@/features/department/types/department.types";
 import type { FooterNavigationColumn } from "@/features/setting/components/FooterContent";
@@ -13,7 +13,9 @@ import type { ChromeBlock, ChromeRow, ChromeSlot } from "./schema";
 import { isChromeUrl } from "./schema";
 import css from "./visibility.module.css";
 import { ChromeLanguageSwitcher } from "./LanguageSwitcher";
+import { chromeFonts } from "./styles";
 import { safePortalHref } from "@/features/cet/utils/links";
+import { adminLoginUrl } from "@/features/cet/utils/admin-login";
 
 export interface ChromeBlockContext {
   locale: string;
@@ -33,6 +35,22 @@ function collegeName(ctx: ChromeBlockContext) {
   return (
     (ctx.locale === "en" ? ctx.settings?.college_name_en : ctx.settings?.college_name_vi) ||
     (ctx.locale === "en" ? "College of Engineering and Technology" : "Trường Kỹ thuật và Công nghệ")
+  );
+}
+export function adminLoginLink(locale: string, block?: ChromeBlock) {
+  const isEn = locale === "en";
+  const title = localized(block?.title_vi, block?.title_en, locale) || (isEn ? "Sign in" : "Đăng nhập");
+  return (
+    <a
+      className={styles.adminLogin}
+      href={adminLoginUrl(process.env.NEXT_PUBLIC_SITE_URL)}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`${title} (${isEn ? "opens in a new tab" : "mở tab mới"})`}
+    >
+      <LogIn size={14} aria-hidden="true" />
+      <span>{title}</span>
+    </a>
   );
 }
 export function ChromeSearch({ block, ctx }: { block: ChromeBlock; ctx: ChromeBlockContext }) {
@@ -110,8 +128,18 @@ function Brand({ block, ctx }: { block: ChromeBlock; ctx: ChromeBlockContext }) 
       </span>
       {block.show_title && (
         <div>
-          <div className={styles.university}>
-            {isEn ? "VINH UNIVERSITY" : "TRƯỜNG ĐẠI HỌC VINH"}
+          <div
+            className={styles.university}
+            style={{
+              color: block.university_color ?? undefined,
+              fontSize: block.university_font_size ?? undefined,
+              fontFamily: block.university_font_family
+                ? chromeFonts[block.university_font_family]
+                : undefined,
+            }}
+          >
+            {localized(block.text_vi, block.text_en, locale) ||
+              (isEn ? "VINH UNIVERSITY" : "TRƯỜNG ĐẠI HỌC VINH")}
           </div>
           <div className={styles.college}>{name}</div>
         </div>
@@ -313,6 +341,7 @@ export const blockRegistry: Record<ChromeBlock["type"], Renderer> = {
   image: (block, ctx) => imageBlock(block, ctx),
   navigation: (block, ctx) => ctx.renderNavigation?.(block),
   search: (block, ctx) => ChromeSearch({ block, ctx }),
+  admin_login: (block, ctx) => adminLoginLink(ctx.locale, block),
   language_switcher: (_block, ctx) => (
     <ChromeLanguageSwitcher locale={ctx.locale} onLanguage={ctx.onLanguage} preview={ctx.preview} />
   ),

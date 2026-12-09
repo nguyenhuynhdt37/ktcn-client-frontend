@@ -20,6 +20,7 @@ export function renderChromeBlock(
   const classes = [
     block.color !== null && !navigationItem && visibility.customColor,
     block.font_size !== null && visibility.customFont,
+    block.font_family && visibility.customFamily,
     block.hidden_desktop && visibility.hiddenDesktop,
     block.hidden_tablet && visibility.hiddenTablet,
     block.hidden_mobile && !topbarLink && visibility.hiddenMobile,
