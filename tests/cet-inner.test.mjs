@@ -119,13 +119,22 @@ test("groupLeaders orders rector, deputies, others with localized labels", () =>
 test("facultySections lists only non-empty sections", () => {
   assert.deepEqual(
     facultySections({ description: true, programs: 0, articles: 3, staffs: 8 }, false).map((s) => s.id),
-    ["gioi-thieu", "tin-tuc", "can-bo"],
+    ["gioi-thieu", "can-bo", "tin-tuc"],
   );
   assert.deepEqual(
     facultySections({ description: true, programs: 0, articles: 3, staffs: 8 }, false).map((s) => s.label),
-    ["Giới thiệu", "Tin tức", "Cán bộ"],
+    ["Giới thiệu", "Cán bộ", "Tin tức"],
   );
   assert.deepEqual(facultySections({ description: false, programs: 0, articles: 0, staffs: 0 }, false), []);
+});
+
+test("faculty pages keep core links in order without publishing placeholder links", () => {
+  const sections = facultySections({ description: false, programs: 0, articles: 0, staffs: 0 }, false, true);
+  assert.deepEqual(sections, [
+    { id: "gioi-thieu", label: "Giới thiệu" },
+    { id: "can-bo", label: "Giảng viên" },
+    { id: "chuong-trinh-dao-tao", label: "Chương trình đào tạo" },
+  ]);
 });
 
 test("initials takes first and last word initials", () => {

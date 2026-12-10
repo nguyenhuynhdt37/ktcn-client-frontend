@@ -161,6 +161,7 @@ export function CetFaculty({ overview, locale }: { overview: DepartmentOverview;
   const sections = facultySections(
     { description: hasAbout, programs: programs.length, articles: articles.length, staffs: staffs.length },
     isEn,
+    department.unit_type === "faculty",
   );
   const titles = Object.fromEntries(sections.map((section) => [section.id, section.label]));
   const has = (id: string) => id in titles;
@@ -185,6 +186,11 @@ export function CetFaculty({ overview, locale }: { overview: DepartmentOverview;
         <div className={styles.facultyMain}>
           {has("gioi-thieu") && (
             <Section id="gioi-thieu" title={titles["gioi-thieu"]}>
+              {!hasAbout && (
+                <p className={styles.emptyState}>
+                  {isEn ? "No introduction has been published yet." : "Chưa có thông tin giới thiệu."}
+                </p>
+              )}
               {hasAboutText && (
                 <div
                   className="rich-text-content"
@@ -206,15 +212,39 @@ export function CetFaculty({ overview, locale }: { overview: DepartmentOverview;
             </Section>
           )}
 
+          {has("can-bo") && (
+            <Section id="can-bo" title={titles["can-bo"]}>
+              {staffs.length > 0 ? (
+                <ul className={styles.facultyStaffList}>
+                  {staffs.map((staff) => (
+                    <li key={staff.id}>
+                      <StaffRow staff={staff} locale={locale} />
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className={styles.emptyState}>
+                  {isEn ? "No lecturers have been listed yet." : "Chưa có thông tin giảng viên."}
+                </p>
+              )}
+            </Section>
+          )}
+
           {has("chuong-trinh-dao-tao") && (
             <Section id="chuong-trinh-dao-tao" title={titles["chuong-trinh-dao-tao"]}>
-              <ul className={styles.programGrid}>
-                {programs.map((program) => (
-                  <li key={program.id}>
-                    <ProgramTile program={program} locale={locale} />
-                  </li>
-                ))}
-              </ul>
+              {programs.length > 0 ? (
+                <ul className={styles.programGrid}>
+                  {programs.map((program) => (
+                    <li key={program.id}>
+                      <ProgramTile program={program} locale={locale} />
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className={styles.emptyState}>
+                  {isEn ? "No programmes have been published yet." : "Chưa có chương trình đào tạo được công bố."}
+                </p>
+              )}
             </Section>
           )}
 
@@ -224,18 +254,6 @@ export function CetFaculty({ overview, locale }: { overview: DepartmentOverview;
                 {articles.map((item) => (
                   <li key={item.id}>
                     <NewsTile item={item} locale={locale} />
-                  </li>
-                ))}
-              </ul>
-            </Section>
-          )}
-
-          {has("can-bo") && (
-            <Section id="can-bo" title={isEn ? "Staff" : "Đội ngũ cán bộ"}>
-              <ul className={styles.facultyStaffList}>
-                {staffs.map((staff) => (
-                  <li key={staff.id}>
-                    <StaffRow staff={staff} locale={locale} />
                   </li>
                 ))}
               </ul>

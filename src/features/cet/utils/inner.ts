@@ -113,21 +113,29 @@ export function groupLeaders<T extends { position_name?: string | null }>(
   return [...groups.entries()].sort((a, b) => a[0] - b[0]).map(([, value]) => value);
 }
 
-/** In-page section navigation for a faculty page; empty sections are omitted. */
+/** In-page navigation. Faculty pages retain the three core sections even when empty. */
 export function facultySections(
   counts: { description: boolean; programs: number; articles: number; staffs: number },
   isEn: boolean,
+  isFaculty = false,
 ): Array<{ id: string; label: string }> {
   const sections: Array<{ id: string; label: string }> = [];
-  if (counts.description) sections.push({ id: "gioi-thieu", label: isEn ? "About" : "Giới thiệu" });
-  if (counts.programs > 0) {
+  if (isFaculty || counts.description) {
+    sections.push({ id: "gioi-thieu", label: isEn ? "About" : "Giới thiệu" });
+  }
+  if (isFaculty || counts.staffs > 0) {
+    sections.push({
+      id: "can-bo",
+      label: isFaculty ? (isEn ? "Lecturers" : "Giảng viên") : (isEn ? "Staff" : "Cán bộ"),
+    });
+  }
+  if (isFaculty || counts.programs > 0) {
     sections.push({
       id: "chuong-trinh-dao-tao",
       label: isEn ? "Programmes" : "Chương trình đào tạo",
     });
   }
   if (counts.articles > 0) sections.push({ id: "tin-tuc", label: isEn ? "News" : "Tin tức" });
-  if (counts.staffs > 0) sections.push({ id: "can-bo", label: isEn ? "Staff" : "Cán bộ" });
   return sections;
 }
 
