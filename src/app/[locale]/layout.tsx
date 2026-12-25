@@ -308,6 +308,7 @@ export default async function RootLayout({
                 locale={locale}
                 themePreset={siteSettings?.theme_preset}
                 customThemeColor={siteSettings?.custom_theme_color}
+                nonce={nonce}
               >
                 <HolidayEffectsGate effect={siteSettings?.special_effect} locale={locale} />
                 <Suspense fallback={null}>

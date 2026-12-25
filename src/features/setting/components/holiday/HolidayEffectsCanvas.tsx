@@ -202,7 +202,7 @@ export function HolidayEffectsCanvas({
       )}
 
       {!showBanner && (
-        <div className={styles.floatingClose}>
+        <div className={styles.floatingClose} data-holiday-close>
           <button
             type="button"
             className={styles.closeBtn}
