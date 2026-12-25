@@ -11,6 +11,7 @@ import {
   CET_HIDDEN_CATEGORY_SLUGS,
   telHref,
   firstRichText,
+  focusMovedOutside,
   isAllPillActive,
   sentenceCaseTitle,
 } from "../src/features/cet/utils/inner.ts";
@@ -162,6 +163,15 @@ test("htmlToPlainText decodes the accented letters and punctuation CKEditor stor
   assert.equal(htmlToPlainText("&ldquo;a&rdquo; &ndash; m&sup2; &AMP;"), "“a” – m² &");
   // Decoded once only, and unknown names stay as written.
   assert.equal(htmlToPlainText("&amp;aacute; &unknown; &constructor;"), "&aacute; &unknown; &constructor;");
+});
+
+test("focusMovedOutside keeps the menu open when the browser does not say where focus went", () => {
+  const inside = {};
+  const menu = { contains: (node) => node === inside };
+  assert.equal(focusMovedOutside(menu, inside), false);
+  assert.equal(focusMovedOutside(menu, {}), true);
+  // iOS Safari never focuses a tapped link. Closing here would move it before the click lands.
+  assert.equal(focusMovedOutside(menu, null), false);
 });
 
 test("programHref routes master programmes to postgraduate, everything else to undergraduate", () => {

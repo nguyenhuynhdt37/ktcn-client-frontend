@@ -249,6 +249,18 @@ export function initials(name: string): string {
   return (first + last).toLocaleUpperCase();
 }
 
+/**
+ * Whether focus left `root` for another element of the page. A null target is not enough:
+ * iOS Safari does not focus tapped links, so focusout reports null while a link in `root` is
+ * being tapped, and closing the menu then would move the link away before the click.
+ */
+export function focusMovedOutside(
+  root: { contains(node: Node): boolean },
+  nextTarget: EventTarget | null,
+): boolean {
+  return nextTarget !== null && !root.contains(nextTarget as Node);
+}
+
 /** Names of U+00A1 to U+00FF, in code point order. */
 const LATIN1_ENTITIES = `
   iexcl cent pound curren yen brvbar sect uml copy ordf laquo not shy reg macr deg plusmn sup2

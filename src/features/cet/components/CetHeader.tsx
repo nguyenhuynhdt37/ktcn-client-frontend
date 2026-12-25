@@ -12,6 +12,7 @@ import type { SiteSettings } from "@/features/setting/types/setting.types";
 import { resolveMenuUrl } from "@/features/menu/utils/resolve-menu-url";
 import { getLocalizedField } from "@/features/article/utils/map-article";
 import { CetLink } from "./CetLink";
+import { focusMovedOutside } from "../utils/inner";
 import { languageSwitchTarget } from "../utils/links";
 import styles from "../cet.module.css";
 import { defaultLayouts, isCustomLayout } from "@/features/chrome/defaults";
@@ -174,10 +175,7 @@ export function CetHeader({
       }
     };
     const onFocusOut = (event: FocusEvent) => {
-      const nextTarget = event.relatedTarget as Node | null;
-      if (!nextTarget || !root.contains(nextTarget)) {
-        closeAll();
-      }
+      if (focusMovedOutside(root, event.relatedTarget)) closeAll();
     };
     root.addEventListener("toggle", onToggle, true);
     root.addEventListener("click", onClick);
