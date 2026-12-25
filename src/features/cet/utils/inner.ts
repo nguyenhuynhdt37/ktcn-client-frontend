@@ -249,14 +249,37 @@ export function initials(name: string): string {
   return (first + last).toLocaleUpperCase();
 }
 
-const NAMED_ENTITIES: Record<string, string> = {
-  nbsp: " ",
-  amp: "&",
-  lt: "<",
-  gt: ">",
-  quot: '"',
-  apos: "'",
-};
+/** Names of U+00A1 to U+00FF, in code point order. */
+const LATIN1_ENTITIES = `
+  iexcl cent pound curren yen brvbar sect uml copy ordf laquo not shy reg macr deg plusmn sup2
+  sup3 acute micro para middot cedil sup1 ordm raquo frac14 frac12 frac34 iquest Agrave Aacute
+  Acirc Atilde Auml Aring AElig Ccedil Egrave Eacute Ecirc Euml Igrave Iacute Icirc Iuml ETH
+  Ntilde Ograve Oacute Ocirc Otilde Ouml times Oslash Ugrave Uacute Ucirc Uuml Yacute THORN
+  szlig agrave aacute acirc atilde auml aring aelig ccedil egrave eacute ecirc euml igrave
+  iacute icirc iuml eth ntilde ograve oacute ocirc otilde ouml divide oslash ugrave uacute
+  ucirc uuml yacute thorn yuml
+`
+  .trim()
+  .split(/\s+/);
+
+/** Entity names are case-sensitive: &Aacute; is "Á", &aacute; is "á". */
+const NAMED_ENTITIES = new Map<string, string>([
+  ["nbsp", " "],
+  ["amp", "&"],
+  ["lt", "<"],
+  ["gt", ">"],
+  ["quot", '"'],
+  ["apos", "'"],
+  ["hellip", "…"],
+  ["ndash", "–"],
+  ["mdash", "—"],
+  ["lsquo", "‘"],
+  ["rsquo", "’"],
+  ["ldquo", "“"],
+  ["rdquo", "”"],
+  ["bull", "•"],
+  ...LATIN1_ENTITIES.map((name, i): [string, string] => [name, String.fromCharCode(0xa1 + i)]),
+]);
 
 function decodeEntity(match: string, body: string): string {
   if (body[0] === "#") {
@@ -265,7 +288,7 @@ function decodeEntity(match: string, body: string): string {
     if (!Number.isFinite(code) || code <= 0 || code > 0x10ffff) return match;
     return String.fromCodePoint(code);
   }
-  return NAMED_ENTITIES[body.toLowerCase()] ?? match;
+  return NAMED_ENTITIES.get(body) ?? NAMED_ENTITIES.get(body.toLowerCase()) ?? match;
 }
 
 /**
@@ -278,7 +301,7 @@ export function htmlToPlainText(html: string | null | undefined): string {
   return html
     .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, " ")
     .replace(/<[^>]*>/g, " ")
-    .replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, decodeEntity)
+    .replace(/&(#x?[0-9a-f]+|[a-z][a-z0-9]*);/gi, decodeEntity)
     .replace(/[\s\u00a0]+/g, " ")
     .trim();
 }

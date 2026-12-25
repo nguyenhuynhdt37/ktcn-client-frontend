@@ -153,6 +153,17 @@ test("htmlToPlainText strips tags, decodes entities and collapses whitespace", (
   assert.equal(htmlToPlainText("<p>&nbsp;</p>"), "");
 });
 
+test("htmlToPlainText decodes the accented letters and punctuation CKEditor stores as entities", () => {
+  assert.equal(
+    htmlToPlainText("<p>Giảng dạy c&aacute;c học phần chuy&ecirc;n ng&agrave;nh&hellip;</p>"),
+    "Giảng dạy các học phần chuyên ngành…",
+  );
+  assert.equal(htmlToPlainText("&Yacute; &yacute; &Ocirc; &ocirc; &ETH; &eth;"), "Ý ý Ô ô Ð ð");
+  assert.equal(htmlToPlainText("&ldquo;a&rdquo; &ndash; m&sup2; &AMP;"), "“a” – m² &");
+  // Decoded once only, and unknown names stay as written.
+  assert.equal(htmlToPlainText("&amp;aacute; &unknown; &constructor;"), "&aacute; &unknown; &constructor;");
+});
+
 test("programHref routes master programmes to postgraduate, everything else to undergraduate", () => {
   assert.equal(programHref({ slug: "cong-nghe-thong-tin", degree_level: "bachelor" }), "/dao-tao/dai-hoc/cong-nghe-thong-tin");
   assert.equal(programHref({ slug: "khoa-hoc-may-tinh", degree_level: "master" }), "/dao-tao/sau-dai-hoc/khoa-hoc-may-tinh");
