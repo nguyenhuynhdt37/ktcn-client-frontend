@@ -174,9 +174,27 @@ const SHARED_CMS_HTML_OPTIONS: sanitizeHtml.IOptions = {
   nestingLimit: 100,
 };
 
-/** Sanitize at every raw HTML rendering boundary, including previews and SSR. */
-export function sanitizeRichHtml(value: string | null | undefined): string {
-  return sanitizeHtml(value ?? "", SHARED_CMS_HTML_OPTIONS);
+/**
+ * Sanitize at every raw HTML rendering boundary, including previews and SSR.
+ *
+ * `headingIds` sets the anchor of each h2/h3 in document order (undefined keeps the
+ * heading as is). Anchors are added here so nothing edits the HTML after sanitizing.
+ */
+export function sanitizeRichHtml(
+  value: string | null | undefined,
+  headingIds?: readonly (string | undefined)[],
+): string {
+  if (!headingIds) return sanitizeHtml(value ?? "", SHARED_CMS_HTML_OPTIONS);
+
+  let index = 0;
+  const setAnchor: sanitizeHtml.Transformer = (tagName, attribs) => {
+    const id = headingIds[index++];
+    return { tagName, attribs: id ? { ...attribs, id } : attribs };
+  };
+  return sanitizeHtml(value ?? "", {
+    ...SHARED_CMS_HTML_OPTIONS,
+    transformTags: { ...SHARED_CMS_HTML_OPTIONS.transformTags, h2: setAnchor, h3: setAnchor },
+  });
 }
 
 /** Sanitize WordPress-style dynamic Header / Footer HTML before rendering. */

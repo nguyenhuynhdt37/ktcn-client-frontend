@@ -8,7 +8,7 @@ import { getLocalizedField, formatDate } from "@/features/article/utils/map-arti
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Breadcrumb, BreadcrumbItem } from "@/shared/components/ui/breadcrumb";
 import { constructMetadata, buildArticleSchema, buildBreadcrumbSchema, BASE_URL } from "@/shared/lib/seo";
-import { sanitizeRichHtml, serializeJsonLd } from "@/shared/lib/security";
+import { serializeJsonLd } from "@/shared/lib/security";
 import { isCetTheme } from "@/features/cet/utils/theme";
 import { getCetPopularArticles, getCetRelatedArticles } from "@/features/cet/services/article-data";
 import { CetArticleDetail } from "@/features/cet/components/CetArticleDetail";
@@ -110,7 +110,7 @@ export default async function ArticleDetailPage({ params }: ArticleDetailPagePro
   const title = getLocalizedField<string>(article, "title", locale);
   const excerpt = getLocalizedField<string>(article, "excerpt", locale);
   const rawContent = getLocalizedField<string>(article, "content", locale);
-  const { cleanHtml, headings } = parseHeadings(sanitizeRichHtml(rawContent));
+  const { cleanHtml, headings } = parseHeadings(rawContent);
   const isAboutArticle = ["gioi-thieu", "lich-su-phat-trien", "chuc-nang-nhiem-vu"].includes(
     categorySlug
   );

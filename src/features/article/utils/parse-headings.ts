@@ -1,3 +1,5 @@
+import { sanitizeRichHtml } from "@/shared/lib/security";
+
 export interface HeadingItem {
   id: string;
   text: string;
@@ -40,9 +42,19 @@ export function slugify(str: string): string {
   return slug;
 }
 
+/** Đổi các ký tự mà bộ lọc đã escape về dạng chữ; "&amp;" phải xử lý sau cùng. */
+function decodeText(html: string): string {
+  return html
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, "&");
+}
+
 /**
- * Parse chuỗi HTML nội dung bài viết để trích xuất headings H2 & H3,
- * đồng thời chèn tự động ID neo (anchor link) tương ứng vào thẻ heading.
+ * Lọc HTML nội dung bài viết, trích xuất headings H2 & H3 và gắn ID neo (anchor link)
+ * tương ứng vào thẻ heading. `cleanHtml` là đầu ra trực tiếp của bộ lọc: không sửa
+ * chuỗi này trước khi hiển thị.
  */
 export function parseHeadings(htmlContent: string): {
   cleanHtml: string;
@@ -52,51 +64,46 @@ export function parseHeadings(htmlContent: string): {
     return { cleanHtml: "", headings: [] };
   }
 
+  const safeHtml = sanitizeRichHtml(htmlContent);
   const headings: HeadingItem[] = [];
+  const headingIds: (string | undefined)[] = [];
   let headingCount = 0;
+  let previousEnd = 0;
 
-  // Regex khớp các thẻ h2, h3 và lấy nội dung bên trong của chúng
-  // Hỗ trợ thẻ có các thuộc tính class, style khác
-  const headingRegex = /<h([23])([^>]*)>([\s\S]*?)<\/h\1>/gi;
+  // Bộ lọc đã escape ký tự ">" trong thuộc tính nên regex tìm đúng điểm kết thúc thẻ mở
+  for (const match of safeHtml.matchAll(/<h([23])(?:\s[^>]*)?>/g)) {
+    const contentStart = match.index + match[0].length;
+    const contentEnd = safeHtml.indexOf(`</h${match[1]}>`, contentStart);
 
-  const cleanHtml = htmlContent.replace(
-    headingRegex,
-    (match: string, levelStr: string, attributes: string, content: string) => {
-      const level = parseInt(levelStr, 10);
-      
-      // Loại bỏ các thẻ HTML lồng nhau bên trong heading (như <strong>, <span>, <a>) để lấy text thuần
-      const text = content.replace(/<[^>]+>/g, "").trim();
-      
-      if (!text) {
-        return match;
-      }
+    // Loại bỏ các thẻ HTML lồng nhau bên trong heading (như <strong>, <span>, <a>) để lấy text thuần
+    // (chỉ dùng làm chữ thuần, không chèn vào HTML)
+    const text = decodeText(
+      safeHtml.slice(contentStart, contentEnd).replace(/<[^>]+>/g, ""),
+    ).trim();
 
-      let baseId = slugify(text);
-      if (!baseId) {
-        headingCount++;
-        baseId = `muc-luc-${headingCount}`;
-      }
-
-      // Đảm bảo id duy nhất bằng cách thêm hậu tố nếu bị trùng lặp
-      let uniqueId = baseId;
-      let suffix = 1;
-      while (headings.some((h) => h.id === uniqueId)) {
-        uniqueId = `${baseId}-${suffix++}`;
-      }
-
-      headings.push({
-        id: uniqueId,
-        text,
-        level,
-      });
-
-      // Loại bỏ thuộc tính id cũ nếu có trong attributes để tránh trùng lặp
-      const attrsWithoutId = attributes.replace(/\bid\s*=\s*['"][^'"]*['"]/gi, "").trim();
-      const spacer = attrsWithoutId ? " " : "";
-
-      return `<h${level} id="${uniqueId}"${spacer}${attrsWithoutId}>${content}</h${level}>`;
+    // Bỏ qua heading rỗng hoặc nằm lồng trong heading trước đó
+    if (!text || contentEnd < 0 || match.index < previousEnd) {
+      headingIds.push(undefined);
+      continue;
     }
-  );
+    previousEnd = contentEnd;
 
-  return { cleanHtml, headings };
+    let baseId = slugify(text);
+    if (!baseId) {
+      headingCount++;
+      baseId = `muc-luc-${headingCount}`;
+    }
+
+    // Đảm bảo id duy nhất bằng cách thêm hậu tố nếu bị trùng lặp
+    let uniqueId = baseId;
+    let suffix = 1;
+    while (headings.some((h) => h.id === uniqueId)) {
+      uniqueId = `${baseId}-${suffix++}`;
+    }
+
+    headings.push({ id: uniqueId, text, level: Number(match[1]) });
+    headingIds.push(uniqueId);
+  }
+
+  return { cleanHtml: sanitizeRichHtml(safeHtml, headingIds), headings };
 }
