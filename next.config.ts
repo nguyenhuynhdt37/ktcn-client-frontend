@@ -36,11 +36,23 @@ const extraMedia = (process.env.IMAGE_REMOTE_HOSTS ?? "")
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  poweredByHeader: false,
   output: "standalone",
   // Preserve the bound origin so next-intl rewrites stay internal on loopback IPs.
   skipProxyUrlNormalize: true,
   async redirects() {
     return [
+      // Cloudflare báo người dùng vào bằng http. Không dùng X-Forwarded-Proto vì chặng nội bộ
+      // tới đây luôn là http, chuyển theo nó sẽ lặp vô hạn.
+      {
+        source: "/:path*",
+        has: [
+          { type: "header", key: "cf-visitor", value: '.*"scheme":"http".*' },
+          { type: "host", value: "(?<host>.+)" },
+        ],
+        destination: "https://:host/:path*",
+        permanent: true,
+      },
       { source: "/tin-tuc", destination: "/vi/tim-kiem", permanent: true },
       { source: "/vi/tin-tuc", destination: "/vi/tim-kiem", permanent: true },
       { source: "/en/tin-tuc", destination: "/en/search", permanent: true },
@@ -61,6 +73,7 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Strict-Transport-Security", value: "max-age=31536000" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
         ],
