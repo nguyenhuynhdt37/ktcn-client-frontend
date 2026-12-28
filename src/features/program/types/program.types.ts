@@ -68,6 +68,7 @@ export interface ProgramDetail {
   career_opportunities?: string | null;
   admissions_info?: string | null;
   versions: ProgramVersion[];
+  translations?: Record<string, { slug?: string | null } | undefined>;
 }
 
 export interface ProgramSummary extends Omit<ProgramDetail, "versions"> {

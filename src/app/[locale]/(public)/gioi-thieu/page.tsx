@@ -14,6 +14,8 @@ import {
   AboutStudentLife,
 } from "@/features/about";
 import { ConsultationCallout } from "@/features/consultation";
+import { isCetTheme } from "@/features/cet/utils/theme";
+import { CetPageHeader } from "@/features/cet/components/CetPageHeader";
 
 interface AboutPageProps {
   params: Promise<{ locale: string }>;
@@ -37,6 +39,8 @@ export async function generateMetadata({ params }: AboutPageProps) {
 export default async function AboutPage({ params }: AboutPageProps) {
   const { locale } = await params;
   setRequestLocale(locale);
+  const t = await getTranslations({ locale, namespace: "about" });
+  const title = t("page_title");
 
   return (
     <>
@@ -92,6 +96,11 @@ export default async function AboutPage({ params }: AboutPageProps) {
         }}
       />
 
+      {isCetTheme() ? (
+        <CetPageHeader title={title} crumbs={[{ label: t("breadcrumb_about") }]} locale={locale} />
+      ) : (
+        <h1 className="sr-only">{title}</h1>
+      )}
       <AboutOverview />
       <AboutVideo />
       <AboutTimeline />

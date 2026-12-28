@@ -16,6 +16,7 @@ export const lecturerService = {
     return httpClient.get<StaffItem>(`/api/v1/portal/staffs/${encodeURIComponent(slug)}`, {
       revalidate: 300,
       tags: [`staff-${slug}`],
+      throwOnTemporaryFailure: true,
     });
   },
 

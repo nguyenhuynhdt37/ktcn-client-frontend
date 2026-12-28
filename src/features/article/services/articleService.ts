@@ -40,6 +40,7 @@ export const articleService = {
     return httpClient.get<PortalArticleDetail>(`/api/v1/portal/articles/${encodeURIComponent(slug)}`, {
       revalidate: 600, // Cache 10 phút
       forwardCookies: true,
+      throwOnTemporaryFailure: true,
     });
   },
 

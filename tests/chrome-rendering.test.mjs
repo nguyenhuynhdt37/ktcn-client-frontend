@@ -17,7 +17,7 @@ const stubs = {
   "@/i18n/routing":
     "export const useRouter=()=>({push(){},replace(){}});export const usePathname=()=>'/';export const getPathname=({locale,href})=>{const value=typeof href==='string'?href:Object.values(href.params||{}).join('/');if(/[\\[\\]]/.test(value)||value==='/throw-localization')throw Error('Insufficient params');return '/' + locale + (typeof href==='string'?href:'/' + value)};",
   "next/navigation":
-    "export const useSearchParams=()=>new URLSearchParams();export const useParams=()=>({});",
+    "export const useSearchParams=()=>new URLSearchParams();export const useRouter = () => ({ push() {}, replace() {} }); export const useParams=()=>({});",
   "next/image": `import {createElement} from '${reactUrl}';export default function Image({priority,...props}){return createElement('img',props)}`,
   "next/link": `import {createElement} from '${reactUrl}';export default function Link({prefetch,...props}){return createElement('a',props)}`,
   "@/features/setting/services/settingService":

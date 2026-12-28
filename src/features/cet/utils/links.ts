@@ -12,7 +12,35 @@ export function safePortalHref(value?: string | null, fallback = "#"): string {
   }
 }
 
-/** Slugs are translated by the API; use the matching listing in the new language. */
+/**
+ * Path of the current page in another language, read from the page's own hreflang links. Null when
+ * the page has no translation, or when the links still belong to the page the visitor just left.
+ */
+export function translatedPagePath(
+  root: Pick<ParentNode, "querySelector">,
+  currentPath: string,
+  locale: string,
+  next: string,
+): string | null {
+  const pathOf = (language: string) => {
+    const href = root
+      .querySelector(`link[rel="alternate"][hreflang="${language}"]`)
+      ?.getAttribute("href");
+    return href ? new URL(href, "https://portal.local").pathname : null;
+  };
+  const normalize = (path: string) => {
+    try {
+      return decodeURIComponent(path).replace(/\/+$/, "");
+    } catch {
+      return path;
+    }
+  };
+  const own = pathOf(locale);
+  if (!own || normalize(own) !== normalize(currentPath)) return null;
+  return pathOf(next);
+}
+
+/** Fallback for detail pages without a translation: the matching listing in the new language. */
 export function languageSwitchTarget(
   pathname: string,
   query: Record<string, string>,

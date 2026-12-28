@@ -150,6 +150,8 @@ export interface GetLatestArticlesParams {
 }
 
 export interface PortalArticleDetail extends PortalArticleResponse {
+  /** Slug of each language the article is translated into. */
+  alternate_slugs?: Record<string, string>;
   content: string;
   word_count: number;
   reading_time: number;

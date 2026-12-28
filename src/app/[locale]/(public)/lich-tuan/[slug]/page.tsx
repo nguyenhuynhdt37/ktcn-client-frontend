@@ -31,8 +31,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     locale,
     slug: `${isEn ? "weekly-calendar" : "lich-tuan"}/${slug}`,
     alternatesLanguages: {
-      vi: `lich-tuan/${slug}`,
-      en: `weekly-calendar/${slug}`,
+      vi: `lich-tuan/${article.alternate_slugs?.vi || slug}`,
+      en: `weekly-calendar/${article.alternate_slugs?.en || slug}`,
     },
     type: "article",
     publishedTime: article.published_at,

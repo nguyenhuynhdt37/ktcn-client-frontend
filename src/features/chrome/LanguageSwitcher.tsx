@@ -1,9 +1,7 @@
 "use client";
 
 import type { HTMLAttributes } from "react";
-import { useRouter, usePathname } from "@/i18n/routing";
-import { useParams } from "next/navigation";
-import { languageSwitchTarget } from "@/features/cet/utils/links";
+import { useSwitchLanguage } from "@/features/cet/utils/use-switch-language";
 import styles from "@/features/cet/cet.module.css";
 
 export function ChromeLanguageSwitcher({
@@ -17,9 +15,7 @@ export function ChromeLanguageSwitcher({
   onLanguage?: (locale: "vi" | "en") => void;
   preview?: boolean;
 } & HTMLAttributes<HTMLDivElement>) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const params = useParams();
+  const openInLanguage = useSwitchLanguage(locale);
   const isEn = locale === "en";
   function switchLanguage(next: "vi" | "en") {
     if (preview || next === locale) return;
@@ -27,14 +23,7 @@ export function ChromeLanguageSwitcher({
       onLanguage(next);
       return;
     }
-    router.replace(
-      languageSwitchTarget(
-        pathname,
-        Object.fromEntries(new URLSearchParams(window.location.search)),
-        Boolean(params.slug),
-      ) as Parameters<typeof router.replace>[0],
-      { locale: next },
-    );
+    openInLanguage(next);
   }
   return (
     <div

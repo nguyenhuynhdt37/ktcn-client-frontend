@@ -5,6 +5,11 @@ interface FetchOptions extends RequestInit {
   tags?: string[];
   params?: Record<string, string | number | boolean | string[] | undefined | null>;
   forwardCookies?: boolean;
+  /**
+   * For detail pages, where null becomes a 404: temporary failures (429, 5xx, network) throw
+   * instead, so an API outage never tells search engines that the page is gone.
+   */
+  throwOnTemporaryFailure?: boolean;
 }
 
 export const httpClient = {
@@ -51,6 +56,7 @@ export const httpClient = {
       revalidate,
       tags,
       forwardCookies,
+      throwOnTemporaryFailure,
       ...restOptions
     } = options;
     delete (restOptions as { params?: unknown }).params;
@@ -96,12 +102,16 @@ export const httpClient = {
         const res = await fetch(url, fetchOptions);
         if (!res.ok) {
           console.warn(`HTTP Client GET [${res.status}] ${url}`);
+          if (throwOnTemporaryFailure && (res.status === 429 || res.status >= 500)) {
+            throw new Error(`API answered ${res.status}`);
+          }
           return null;
         }
         return await res.json();
       } catch (error) {
         if (attempts >= maxAttempts) {
           console.error(`HTTP Client GET Error for ${url} after ${maxAttempts} attempts:`, error);
+          if (throwOnTemporaryFailure) throw error;
           return null;
         }
         console.warn(`HTTP Client GET transient error for ${url} (attempt ${attempts}), retrying...`);

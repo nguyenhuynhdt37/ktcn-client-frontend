@@ -296,9 +296,9 @@
   display: flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.9rem 0.75rem;
+  padding: 0.9rem 0.55rem;
   color: inherit;
-  font-size: 0.87rem;
+  font-size: 0.83rem;
   font-weight: 500;
   line-height: 1.4;
   min-height: 48px;
@@ -725,7 +725,7 @@
 }
 .stats > .container {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
   gap: 2rem;
   text-align: center;
 }
@@ -923,6 +923,14 @@
   .dropdown > summary {
     font-size: 0.8rem;
     padding-inline: 0.6rem;
+  }
+}
+@media (max-width: 1099px) {
+  .navLink,
+  .navLabel,
+  .dropdown > summary {
+    font-size: 0.77rem;
+    padding-inline: 0.35rem;
   }
 }
 @media (max-width: 991px) {
@@ -1131,6 +1139,9 @@
   .stats > .container {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 2rem 1rem;
+  }
+  .stats > .container > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
   .footerGrid {
     grid-template-columns: 1fr;

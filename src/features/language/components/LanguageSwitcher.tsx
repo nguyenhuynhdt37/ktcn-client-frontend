@@ -1,12 +1,10 @@
 "use client";
 
 import { useState, useTransition, useRef, useEffect } from "react";
-import { useSearchParams, useParams } from "next/navigation";
 import { useLocale } from "next-intl";
-import { usePathname, useRouter } from "@/i18n/routing";
 import { ChevronDown, Check } from "lucide-react";
 import Image from "next/image";
-import { languageSwitchTarget } from "@/features/cet/utils/links";
+import { useSwitchLanguage } from "@/features/cet/utils/use-switch-language";
 import { safePortalHref } from "@/shared/lib/security";
 import { languageService } from "../services/languageService";
 import { Language } from "../types/language.types";
@@ -33,10 +31,7 @@ export function LanguageSwitcher({ initialLanguages }: LanguageSwitcherProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const locale = useLocale();
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const params = useParams();
+  const openInLanguage = useSwitchLanguage(locale);
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
@@ -122,15 +117,7 @@ export function LanguageSwitcher({ initialLanguages }: LanguageSwitcherProps) {
     // 1. Cập nhật Cookie (để SSR đọc được) và localStorage
     persistLocalePreference(nextLocale);
 
-    const query = Object.fromEntries(searchParams.entries());
-    const target = languageSwitchTarget(pathname, query, Boolean(params?.slug));
-
-    startTransition(() => {
-      router.push(target as Parameters<typeof router.push>[0], {
-        locale: nextLocale,
-        scroll: false,
-      });
-    });
+    startTransition(() => openInLanguage(nextLocale, { push: true, scroll: false }));
     setIsOpen(false);
   };
 

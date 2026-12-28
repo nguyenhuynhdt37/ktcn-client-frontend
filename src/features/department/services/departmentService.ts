@@ -7,6 +7,7 @@ export const departmentService = {
       params: lang ? { lang } : undefined,
       revalidate: 300,
       tags: [`department-${slug}`],
+      throwOnTemporaryFailure: true,
     });
   },
 

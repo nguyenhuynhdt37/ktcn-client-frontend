@@ -299,11 +299,13 @@ export function CetHome({ data, locale }: { data: CetHomeData; locale: string })
             <strong>{faculties.length}</strong>
             <span>{isEn ? "Faculties" : "Khoa đào tạo"}</span>
           </div>
-          <div>
-            <BookOpen size={24} aria-hidden="true" />
-            <strong>{data.labCount ?? "—"}</strong>
-            <span>{isEn ? "Laboratory units" : "Đơn vị phòng thí nghiệm"}</span>
-          </div>
+          {Boolean(data.labCount) && (
+            <div>
+              <BookOpen size={24} aria-hidden="true" />
+              <strong>{data.labCount}</strong>
+              <span>{isEn ? "Laboratory units" : "Đơn vị phòng thí nghiệm"}</span>
+            </div>
+          )}
         </div>
       </section>
     </>

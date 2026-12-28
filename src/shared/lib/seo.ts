@@ -66,6 +66,15 @@ interface MetadataOptions {
   robots?: string | string[] | RobotsConfig; // Custom robots settings
 }
 
+/** Append the site name once; titles that already name the college are left as they are. */
+function withSiteName(title: string, isEn: boolean): string {
+  const names = isEn
+    ? ["CET VinhUni", "College of Engineering and Technology"]
+    : ["Trường Kỹ thuật và Công nghệ"];
+  const lower = title.toLowerCase();
+  return names.some((name) => lower.includes(name.toLowerCase())) ? title : `${title} | ${names[0]}`;
+}
+
 // 2. Main Metadata Constructor function
 export function constructMetadata(options: MetadataOptions): Metadata {
   const locale = options.locale || "vi";
@@ -77,9 +86,7 @@ export function constructMetadata(options: MetadataOptions): Metadata {
     ? "CET VinhUni - College of Engineering and Technology" 
     : "Trường Kỹ thuật và Công nghệ - Trường Đại học Vinh";
   
-  const titleFormatted = options.slug 
-    ? `${options.title} | ${isEn ? "CET VinhUni" : "Trường Kỹ thuật và Công nghệ"}`
-    : options.title;
+  const titleFormatted = withSiteName(options.title, isEn);
 
   const description = options.description;
   
@@ -164,8 +171,9 @@ export function constructMetadata(options: MetadataOptions): Metadata {
   }
 
   return {
+    // `absolute`: the parent layout's template must not append the site name again
     title: {
-      default: titleFormatted,
+      absolute: titleFormatted,
       template: `%s | ${isEn ? "CET VinhUni" : "Trường Kỹ thuật và Công nghệ - Trường Đại học Vinh"}`,
     },
     description: description,

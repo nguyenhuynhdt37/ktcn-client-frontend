@@ -57,7 +57,7 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
   const queryStr = queryParams.toString() ? "?" + queryParams.toString() : "";
   
   return constructMetadata({
-    title: `${title} | ${isEn ? "College of Engineering and Technology" : "Trường Kỹ thuật và Công nghệ"}`,
+    title,
     description,
     locale,
     slug: isEn ? `search${queryStr}` : `tim-kiem${queryStr}`,

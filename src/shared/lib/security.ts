@@ -107,7 +107,8 @@ const SHARED_CMS_HTML_OPTIONS: sanitizeHtml.IOptions = {
       return { tagName, attribs };
     },
   },
-  exclusiveFilter: (frame) => frame.tag === "iframe" && !frame.attribs.src,
+  // Images lose their src when it is not a web address (file:// pasted from Word)
+  exclusiveFilter: (frame) => ["iframe", "img"].includes(frame.tag) && !frame.attribs.src,
   allowedStyles: {
     "*": {
       display: [/^(block|inline|inline-block|flex|inline-flex|grid|inline-grid|table|list-item|none)$/i],

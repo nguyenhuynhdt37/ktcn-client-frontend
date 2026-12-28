@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       ? "Lectures & textbooks"
       : "Bài giảng – Giáo trình";
   return constructMetadata({
-    title: `${title} | ${isEn ? "College of Engineering and Technology" : "Trường Kỹ thuật và Công nghệ"}`,
+    title,
     description: title,
     locale,
     slug: `${isEn ? "documents" : "tai-lieu"}/${slug}`,

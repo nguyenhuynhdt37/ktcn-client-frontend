@@ -2,7 +2,6 @@
 
 import { Children, Fragment, useState, useRef, useEffect, type FormEvent } from "react";
 import { useRouter, usePathname } from "@/i18n/routing";
-import { useSearchParams, useParams } from "next/navigation";
 import { Home, Menu, X, ChevronDown } from "lucide-react";
 import type {
   PortalMenuTreeResponse,
@@ -13,7 +12,7 @@ import { resolveMenuUrl } from "@/features/menu/utils/resolve-menu-url";
 import { getLocalizedField } from "@/features/article/utils/map-article";
 import { CetLink } from "./CetLink";
 import { focusMovedOutside } from "../utils/inner";
-import { languageSwitchTarget } from "../utils/links";
+import { useSwitchLanguage } from "../utils/use-switch-language";
 import styles from "../cet.module.css";
 import { defaultLayouts, isCustomLayout } from "@/features/chrome/defaults";
 import { validLayout, type ChromeLayout, type ChromeBlock } from "@/features/chrome/schema";
@@ -108,8 +107,7 @@ export function CetHeader({
   const router = useRouter();
   const pathname = usePathname();
   const [prevPathname, setPrevPathname] = useState(pathname);
-  const searchParams = useSearchParams();
-  const params = useParams();
+  const openInLanguage = useSwitchLanguage(locale);
   if (prevPathname !== pathname) {
     setPrevPathname(pathname);
     setOpen(false);
@@ -204,14 +202,7 @@ export function CetHeader({
   function switchLanguage(next: "vi" | "en") {
     if (preview) return;
     if (next === locale) return;
-    router.replace(
-      languageSwitchTarget(
-        pathname,
-        Object.fromEntries(searchParams),
-        Boolean(params.slug),
-      ) as Parameters<typeof router.replace>[0],
-      { locale: next },
-    );
+    openInLanguage(next);
   }
   const ctx: ChromeBlockContext = {
     locale,

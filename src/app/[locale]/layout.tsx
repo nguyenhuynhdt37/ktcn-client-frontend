@@ -61,6 +61,7 @@ import type { PortalArticleListResponse } from "@/features/article/types/article
 import { settingService } from "@/features/setting/services/settingService";
 import type { SiteSettings } from "@/features/setting/types/setting.types";
 import { PushNotificationManager } from "@/features/notification/components/PushNotificationManager";
+import { HideBrokenImages } from "@/shared/components/layout/HideBrokenImages";
 import { MaintenanceHandler } from "@/shared/components/layout/MaintenanceHandler";
 import { CetHeader } from "@/features/cet/components/CetHeader";
 import { CetFooter } from "@/features/cet/components/CetFooter";
@@ -303,6 +304,7 @@ export default async function RootLayout({
 
         <NextIntlClientProvider messages={messages}>
           <RootProviders>
+            <HideBrokenImages />
             {process.env.FRONTEND_THEME === "cet-v2" ? (
               <CetTheme
                 locale={locale}
