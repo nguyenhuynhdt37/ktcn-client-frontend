@@ -63,7 +63,11 @@ export function ConsultationForm() {
         phone: z
           .string()
           .trim()
-          .regex(/^(?:\+84|0)[0-9\s().-]{8,14}$/, t("errors.phone")),
+          // Khớp quy tắc của backend: bỏ dấu cách, dấu chấm, ngoặc rồi còn 10 đến 11 chữ số
+          .refine(
+            (value) => /^0\d{9,10}$/.test(value.replace(/[\s().-]/g, "").replace(/^\+84/, "0")),
+            t("errors.phone"),
+          ),
         email: z.string().trim().email(t("errors.email")).max(255),
         interested_major: z.string().trim().min(2, t("errors.major")).max(255),
         request_type: z.enum([

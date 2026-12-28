@@ -50,7 +50,7 @@ export async function WeeklyCalendarDetailPage({ locale, slug, page }: WeeklyCal
   return (
     <div className="w-full max-w-[96%] sm:max-w-[98%] mx-auto px-4 sm:px-6 py-12">
       {/* Breadcrumb */}
-      <nav className="flex mb-6 text-xs font-semibold text-slate-400 select-none uppercase tracking-wider" aria-label="Breadcrumb">
+      <nav className="flex mb-6 text-xs font-semibold text-slate-600 select-none uppercase tracking-wider" aria-label="Breadcrumb">
         <ol className="inline-flex items-center space-x-1 md:space-x-2">
           <li className="inline-flex items-center">
             <Link href="/" className="hover:text-brand-darkred transition-colors duration-150">
@@ -59,7 +59,7 @@ export async function WeeklyCalendarDetailPage({ locale, slug, page }: WeeklyCal
           </li>
           <li>
             <div className="flex items-center">
-              <span className="mx-2 text-slate-300">/</span>
+              <span aria-hidden="true" className="mx-2 text-slate-300">/</span>
               <Link href="/lich-tuan" className="hover:text-brand-darkred transition-colors duration-150">
                 {locale === "en" ? "Weekly Calendar" : "Lịch công tác tuần"}
               </Link>
@@ -67,7 +67,7 @@ export async function WeeklyCalendarDetailPage({ locale, slug, page }: WeeklyCal
           </li>
           <li>
             <div className="flex items-center">
-              <span className="mx-2 text-slate-300">/</span>
+              <span aria-hidden="true" className="mx-2 text-slate-300">/</span>
               <span className="text-slate-600 truncate max-w-[200px] sm:max-w-xs md:max-w-md">
                 {article.title}
               </span>
