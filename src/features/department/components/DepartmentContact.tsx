@@ -1,5 +1,5 @@
 import { PortalDepartment } from "../types/department.types";
-import { MapPin, Phone, Mail, ExternalLink } from "lucide-react";
+import { MapPin, Phone, Mail } from "lucide-react";
 
 interface DepartmentContactProps {
   department: PortalDepartment;
@@ -19,7 +19,7 @@ export function DepartmentContact({ department, isEn }: DepartmentContactProps) 
       : null,
   ].filter(Boolean) as Array<{ icon: typeof MapPin; label: string; value: string }>;
 
-  if (contactItems.length === 0 && !department.website) return null;
+  if (contactItems.length === 0) return null;
 
   return (
     <section className="py-14 md:py-20 border-t border-slate-100 bg-white">
@@ -49,21 +49,6 @@ export function DepartmentContact({ department, isEn }: DepartmentContactProps) 
                 </div>
               </div>
             ))}
-          </div>
-        )}
-
-        {/* Website CTA Button */}
-        {department.website && (
-          <div className="pt-2">
-            <a
-              href={department.website}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand-darkred hover:bg-brand-darkred-dark px-6 text-sm font-bold text-white transition-colors duration-200 shadow-sm hover:shadow-md cursor-pointer"
-            >
-              <span>{isEn ? "Visit Unit Website" : "Truy cập website đơn vị"}</span>
-              <ExternalLink className="h-4 w-4" aria-hidden="true" />
-            </a>
           </div>
         )}
       </div>

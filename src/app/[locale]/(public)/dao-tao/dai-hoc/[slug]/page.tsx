@@ -19,8 +19,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       (locale === "en"
         ? `Undergraduate programme in ${program.name}.`
         : `Chương trình đào tạo đại học ngành ${program.name}.`),
-    slug: `dao-tao/dai-hoc/${slug}`,
     locale,
+    alternatesLanguages: {
+      vi: `dao-tao/dai-hoc/${program.translations?.vi?.slug || slug}`,
+      en: `academics/undergraduate/${program.translations?.en?.slug || slug}`,
+    },
     type: "website",
   });
 }

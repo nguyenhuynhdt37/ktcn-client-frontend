@@ -88,16 +88,16 @@ export function DepartmentStaff({ staffs, isEn }: DepartmentStaffProps) {
                   className="w-[180px] sm:w-[220px] shrink-0"
                 >
                   <Link
-                    href={{ pathname: "/nhan-su/[slug]", params: { slug: staff.slug } } as any}
+                    href={{ pathname: "/nhan-su/[slug]", params: { slug: staff.slug } }}
                     className="group flex flex-col justify-between border border-slate-200/80 rounded-2xl bg-white overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-0.5 h-full"
                   >
                     {/* Portrait Container - aspect-[4/5] vertical portrait style */}
-                    <div className="relative aspect-[4/5] overflow-hidden bg-slate-50">
+                    <div className="relative aspect-[4/5] overflow-hidden bg-white">
                       <SafeImage
-                        src={staff.avatar_object_key || "/images/no-image-dhv.jpg"}
+                        src={staff.avatar_object_key || "/images/cet-emblem.png"}
                         alt={staff.full_name}
                         fill
-                        className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                        className={`${staff.avatar_object_key ? "object-cover" : "object-contain p-[18%]"} transition-transform duration-500 group-hover:scale-[1.03]`}
                         sizes="(max-width: 640px) 180px, 220px"
                       />
                     </div>

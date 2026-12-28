@@ -3,7 +3,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { GraduationCap } from "lucide-react";
-import { Fireworks } from "fireworks-js";
+import type { Fireworks } from "fireworks-js";
 import { useLocale } from "next-intl";
 
 // Helper đọc cookie ở client-side
@@ -28,43 +28,43 @@ export function FireworksCelebrate() {
   useEffect(() => {
     const guestUuid = getCookie("guest_uuid");
     const generalFired = localStorage.getItem("fireworks_fired_general");
+    let shouldShow = false;
 
     if (guestUuid) {
       const uuidFired = localStorage.getItem(`fireworks_fired_${guestUuid}`);
       if (!uuidFired && !generalFired) {
-        setShow(true);
+        shouldShow = true;
         localStorage.setItem(`fireworks_fired_${guestUuid}`, "true");
         localStorage.setItem("fireworks_fired_general", "true");
       } else if (generalFired && !uuidFired) {
         localStorage.setItem(`fireworks_fired_${guestUuid}`, "true");
       }
-    } else {
-      if (!generalFired) {
-        setShow(true);
-        localStorage.setItem("fireworks_fired_general", "true");
-      }
+    } else if (!generalFired) {
+      shouldShow = true;
+      localStorage.setItem("fireworks_fired_general", "true");
     }
-  }, []);
 
-  // Quản lý thời gian hiển thị banner và pháo hoa độc lập
-  useEffect(() => {
-    if (show) {
+    if (!shouldShow) return;
+
+    const startTimeout = window.setTimeout(() => {
+      setShow(true);
       setShowBanner(true);
+    }, 0);
 
-      const hideBannerTimeout = setTimeout(() => {
-        setShowBanner(false);
-      }, 4500); // 4.5s ẩn banner
+    const hideBannerTimeout = window.setTimeout(() => {
+      setShowBanner(false);
+    }, 4500); // 4.5s ẩn banner
 
-      const removeTimeout = setTimeout(() => {
-        setShow(false);
-      }, 6000); // 6s tắt pháo hoa
+    const removeTimeout = window.setTimeout(() => {
+      setShow(false);
+    }, 6000); // 6s tắt pháo hoa
 
-      return () => {
-        clearTimeout(hideBannerTimeout);
-        clearTimeout(removeTimeout);
-      };
-    }
-  }, [show]);
+    return () => {
+      clearTimeout(startTimeout);
+      clearTimeout(hideBannerTimeout);
+      clearTimeout(removeTimeout);
+    };
+  }, []);
 
   useEffect(() => {
     if (!show || !containerRef.current) return;
@@ -104,12 +104,21 @@ export function FireworksCelebrate() {
       },
     };
 
-    const fireworks = new Fireworks(containerRef.current, options);
-    fireworksRef.current = fireworks;
-    fireworks.start();
+    const container = containerRef.current;
+    let cancelled = false;
+    let fireworks: Fireworks | null = null;
+
+    // Thư viện chỉ tải khi pháo hoa thực sự bật, không nằm trong JS của mọi trang.
+    void import("fireworks-js").then(({ Fireworks: FireworksCtor }) => {
+      if (cancelled) return;
+      fireworks = new FireworksCtor(container, options);
+      fireworksRef.current = fireworks;
+      fireworks.start();
+    });
 
     return () => {
-      fireworks.stop();
+      cancelled = true;
+      fireworks?.stop();
     };
   }, [show]);
 

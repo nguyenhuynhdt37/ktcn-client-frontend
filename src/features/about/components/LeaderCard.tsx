@@ -21,13 +21,13 @@ export function LeaderCard({ leader, locale }: LeaderCardProps) {
   return (
     <div className="border border-slate-200/80 rounded-xl bg-white overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-300 flex flex-col justify-between">
       {/* Portrait Photo */}
-      <div className="relative aspect-[4/5] bg-slate-50 overflow-hidden group">
+      <div className="relative aspect-[4/5] bg-white overflow-hidden group">
         <SafeImage
-          src={leader.avatar_object_key || "/images/no-image-dhv.jpg"}
+          src={leader.avatar_object_key || "/images/cet-emblem.png"}
           alt={name}
           fill
           sizes="(max-w-768px) 100vw, 300px"
-          className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
+          className={`${leader.avatar_object_key ? "object-cover" : "object-contain p-[18%]"} transition-transform duration-300 ease-out group-hover:scale-[1.02]`}
         />
       </div>
 

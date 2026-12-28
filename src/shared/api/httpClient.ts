@@ -5,6 +5,11 @@ interface FetchOptions extends RequestInit {
   tags?: string[];
   params?: Record<string, string | number | boolean | string[] | undefined | null>;
   forwardCookies?: boolean;
+  /**
+   * For detail pages, where null becomes a 404: temporary failures (429, 5xx, network) throw
+   * instead, so an API outage never tells search engines that the page is gone.
+   */
+  throwOnTemporaryFailure?: boolean;
 }
 
 export const httpClient = {
@@ -47,32 +52,45 @@ export const httpClient = {
       }
     }
 
+    const {
+      revalidate,
+      tags,
+      forwardCookies,
+      throwOnTemporaryFailure,
+      ...restOptions
+    } = options;
+    delete (restOptions as { params?: unknown }).params;
+
     const fetchOptions: RequestInit = {
       method: "GET",
-      ...options,
+      ...restOptions,
       headers,
       credentials: "include",
     };
 
     // Chỉ đọc và chuyển tiếp Cookie trên Server-side (SSR) khi được yêu cầu cụ thể (tránh làm mất tối ưu SSG của các trang tĩnh)
-    if (options.forwardCookies && typeof window === "undefined") {
+    let hasForwardedCookies = false;
+    if (forwardCookies && typeof window === "undefined") {
       try {
         const { cookies } = await import("next/headers");
         const cookieStore = await cookies();
         const cookieString = cookieStore.toString();
         if (cookieString) {
           headers["Cookie"] = cookieString;
+          hasForwardedCookies = true;
         }
       } catch (error) {
         console.warn("Failed to read cookies on server side", error);
       }
     }
 
-    // Đính kèm cấu hình cache của Next.js
-    if (options.revalidate !== undefined || options.tags !== undefined) {
+    // Đính kèm cấu hình cache của Next.js (không dùng shared Data Cache khi forwardCookies mang Cookie người dùng)
+    if (hasForwardedCookies) {
+      fetchOptions.cache = "no-store";
+    } else if (revalidate !== undefined || tags !== undefined) {
       fetchOptions.next = {
-        ...(options.revalidate !== undefined ? { revalidate: options.revalidate } : {}),
-        ...(options.tags !== undefined ? { tags: options.tags } : {}),
+        ...(revalidate !== undefined ? { revalidate } : {}),
+        ...(tags !== undefined ? { tags } : {}),
       };
     }
 
@@ -84,12 +102,16 @@ export const httpClient = {
         const res = await fetch(url, fetchOptions);
         if (!res.ok) {
           console.warn(`HTTP Client GET [${res.status}] ${url}`);
+          if (throwOnTemporaryFailure && (res.status === 429 || res.status >= 500)) {
+            throw new Error(`API answered ${res.status}`);
+          }
           return null;
         }
         return await res.json();
       } catch (error) {
         if (attempts >= maxAttempts) {
           console.error(`HTTP Client GET Error for ${url} after ${maxAttempts} attempts:`, error);
+          if (throwOnTemporaryFailure) throw error;
           return null;
         }
         console.warn(`HTTP Client GET transient error for ${url} (attempt ${attempts}), retrying...`);

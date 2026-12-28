@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return constructMetadata({
     title: isEn ? "Undergraduate programmes" : "Đào tạo đại học",
     description: isEn
-      ? "Browse undergraduate engineering programmes, programme codes, duration and academic records at SET VinhUni."
+      ? "Browse undergraduate engineering programmes, programme codes, duration and academic records at CET VinhUni."
       : "Danh sách chương trình đào tạo đại học, mã ngành, thời gian đào tạo và hồ sơ học thuật tại Trường Kỹ thuật và Công nghệ.",
     slug: isEn ? "academics/undergraduate" : "dao-tao/dai-hoc",
     locale,
@@ -162,7 +162,7 @@ export default async function UndergraduatePage({ params }: PageProps) {
         />
       </div>
 
-      <main className="site-container pt-5 pb-16 sm:pt-8 sm:pb-20">
+      <div className="site-container pt-5 pb-16 sm:pt-8 sm:pb-20">
         <div className="mb-8 max-w-3xl">
           <p className="text-brand-darkred text-xs font-bold uppercase">
             {isEn ? "Programme catalogue" : "Danh mục chương trình"}
@@ -196,7 +196,7 @@ export default async function UndergraduatePage({ params }: PageProps) {
             </p>
           </div>
         )}
-      </main>
+      </div>
     </div>
   );
 }

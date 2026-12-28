@@ -1,8 +1,14 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
-import { constructMetadata, buildBreadcrumbSchema } from "@/shared/lib/seo";
+import { constructMetadata, buildBreadcrumbSchema, BASE_URL } from "@/shared/lib/seo";
+import { serializeJsonLd } from "@/shared/lib/security";
 import { departmentService, DepartmentRecord } from "@/features/department";
+import { isLeadershipUnit } from "@/features/department/components/LeadershipGroups";
+import { isCetTheme } from "@/features/cet/utils/theme";
+import { CetLeadership } from "@/features/cet/components/CetLeadership";
+import { CetFaculty } from "@/features/cet/components/CetFaculty";
+import { getCetFacultySummaries } from "@/features/cet/services/department-data";
 
 interface PageProps {
   params: Promise<{ locale: string; slug: string }>;
@@ -26,7 +32,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const fallbackDescription = locale === "en"
     ? `Information about the ${department.name} at the College of Engineering and Technology, Vinh University.`
-    : `Thông tin giới thiệu về ${department.name} tại Trường Kỹ thuật và Công nghệ - Đại học Vinh.`;
+    : `Thông tin giới thiệu về ${department.name} tại Trường Kỹ thuật và Công nghệ - Trường Đại học Vinh.`;
 
   const rawDescription = department.seo_description || department.short_description || department.description || fallbackDescription;
   const cleanDescription = stripHtml(rawDescription).slice(0, 160) || fallbackDescription;
@@ -54,13 +60,16 @@ export default async function DepartmentOverviewPage({ params }: PageProps) {
 
   // NẾU ĐƠN VỊ LÀ KHOA -> CHUYỂN HƯỚNG SANG /khoa/[slug]
   if (department.unit_type === "faculty") {
-    redirect(`/${locale}/khoa/${slug}`);
+    const encodedSlug = encodeURIComponent(slug);
+    redirect(isEn ? `/en/faculties/${encodedSlug}` : `/vi/khoa/${encodedSlug}`);
   }
 
+  const siteUrl = BASE_URL.replace(/\/+$/, "");
+  const encodedSlug = encodeURIComponent(slug);
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "EducationalOrganization",
-    "@id": `https://ktcn.itup.io.vn/${locale}/${locale === "en" ? "departments" : "bo-mon"}/${slug}#department`,
+    "@id": `${siteUrl}/${locale}/${isEn ? "departments" : "bo-mon"}/${encodedSlug}#department`,
     name: department.name,
     description: department.short_description || department.description || undefined,
     email: department.email || undefined,
@@ -68,8 +77,8 @@ export default async function DepartmentOverviewPage({ params }: PageProps) {
     url: department.website || undefined,
     parentOrganization: {
       "@type": "EducationalOrganization",
-      name: locale === "en" ? "College of Engineering and Technology - Vinh University" : "Trường Kỹ thuật và Công nghệ - Đại học Vinh",
-      url: `https://ktcn.itup.io.vn/${locale}`
+      name: isEn ? "College of Engineering and Technology - Vinh University" : "Trường Kỹ thuật và Công nghệ - Trường Đại học Vinh",
+      url: `${siteUrl}/${locale}`
     }
   };
 
@@ -81,11 +90,26 @@ export default async function DepartmentOverviewPage({ params }: PageProps) {
 
   const breadcrumbSchema = buildBreadcrumbSchema(breadcrumbItems);
 
+  let content = <DepartmentRecord overview={overview} locale={locale} />;
+  if (isCetTheme()) {
+    if (isLeadershipUnit(department.slug)) {
+      content = (
+        <CetLeadership
+          overview={overview}
+          faculties={await getCetFacultySummaries(locale)}
+          locale={locale}
+        />
+      );
+    } else {
+      content = <CetFaculty overview={overview} locale={locale} />;
+    }
+  }
+
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
-      <DepartmentRecord overview={overview} locale={locale} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbSchema) }} />
+      {content}
     </>
   );
 }

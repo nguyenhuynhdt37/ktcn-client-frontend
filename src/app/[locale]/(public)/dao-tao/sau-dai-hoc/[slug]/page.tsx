@@ -21,8 +21,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       (isEn
         ? `Postgraduate programme in ${program.name}.`
         : `Chương trình đào tạo sau đại học ${program.name}.`),
-    slug: `${isEn ? "academics/postgraduate" : "dao-tao/sau-dai-hoc"}/${slug}`,
     locale,
+    alternatesLanguages: {
+      vi: `dao-tao/sau-dai-hoc/${program.translations?.vi?.slug || slug}`,
+      en: `academics/postgraduate/${program.translations?.en?.slug || slug}`,
+    },
     type: "website",
   });
 }

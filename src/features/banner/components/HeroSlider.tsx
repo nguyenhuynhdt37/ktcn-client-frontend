@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, type ComponentProps } from "react";
 import Image from "next/image";
 import { Link } from "@/i18n/routing";
 import useEmblaCarousel from "embla-carousel-react";
@@ -8,13 +8,14 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { BannerResponse } from "../types/banner.types";
 import { useLocale } from "next-intl";
 import { getLocalizedField } from "@/features/article/utils/map-article";
+import { safePortalHref } from "@/shared/lib/security";
 
 interface HeroSliderProps {
   banners: BannerResponse[];
 }
 
 export function HeroSlider({ banners }: HeroSliderProps) {
-  const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true });
+  const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true, active: banners.length > 1 });
   const [prevBtnDisabled, setPrevBtnDisabled] = useState(true);
   const [nextBtnDisabled, setNextBtnDisabled] = useState(true);
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -49,6 +50,9 @@ export function HeroSlider({ banners }: HeroSliderProps) {
 
     return () => {
       cancelAnimationFrame(initHandle);
+      emblaApi.off("reInit", onInit);
+      emblaApi.off("reInit", onSelect);
+      emblaApi.off("select", onSelect);
     };
   }, [emblaApi, onInit, onSelect]);
 
@@ -76,51 +80,69 @@ export function HeroSlider({ banners }: HeroSliderProps) {
         <div className="flex">
           {banners.map((banner, index) => {
             const title = getLocalizedField<string>(banner, "title", locale);
-            const description = getLocalizedField<string>(banner, "description", locale);
 
             const SlideContent = (
               <div className="relative aspect-[16/9] md:aspect-[2.39/1] w-full min-w-0 flex-[0_0_100%]">
-                {/* 
-                  Sử dụng thẻ picture để hỗ trợ load ảnh tối ưu cho cả Desktop và Mobile
-                  - Desktop: Sử dụng desktop_image_object_key
-                  - Mobile: Sử dụng mobile_image_object_key nếu có, ngược lại fallback về desktop image
-                */}
-                <picture className="absolute inset-0 h-full w-full">
-                  {banner.mobile_image_object_key && (
-                    <source media="(max-w: 640px)" srcSet={banner.mobile_image_object_key} />
-                  )}
-                  <Image
-                    src={banner.desktop_image_object_key}
-                    alt={title}
-                    fill
-                    priority={index === 0}
-                    sizes="100vw"
-                    className="h-full w-full object-cover"
-                  />
-                </picture>
+                <Image
+                  src={banner.desktop_image_object_key}
+                  alt={title}
+                  fill
+                  preload={index === 0}
+                  loading={index === 0 ? undefined : "lazy"}
+                  fetchPriority={index === 0 ? "high" : "auto"}
+                  sizes="(min-width: 1700px) 1360px, (min-width: 1024px) 80vw, 92vw"
+                  className="object-cover"
+                />
 
 
               </div>
             );
 
             // Xác định href dựa trên target_type mới của Banner
-            let bannerHref: any = null;
+            let internalHref: ComponentProps<typeof Link>["href"] | null = null;
+            let externalHref: string | null = null;
             if (banner.target_type === "ARTICLE" && banner.article_id) {
-              bannerHref = { pathname: "/tin-tuc/[slug]" as const, params: { slug: banner.article_id } };
-            } else if (banner.target_type === "EXTERNAL" && banner.link_url) {
-              bannerHref = banner.link_url;
-            } else if (!banner.target_type && banner.link_url) {
-              // Fallback cho dữ liệu banner cũ
-              bannerHref = banner.link_url;
+              internalHref = {
+                pathname: "/tin-tuc/[slug]" as const,
+                params: { slug: banner.article_id },
+              };
+            } else if (banner.link_url) {
+              const safeUrl = safePortalHref(banner.link_url, "#");
+              if (safeUrl !== "#") {
+                if (/^(https?:|mailto:|tel:)/i.test(safeUrl)) {
+                  externalHref = safeUrl;
+                } else {
+                  internalHref = safeUrl as ComponentProps<typeof Link>["href"];
+                }
+              }
             }
 
-            // Nếu banner có link, bọc toàn bộ slide bằng thẻ Link
-            if (bannerHref) {
+            if (externalHref) {
+              return (
+                <a
+                  key={banner.id}
+                  href={externalHref}
+                  target={banner.open_in_new_tab ? "_blank" : undefined}
+                  rel={banner.open_in_new_tab ? "noopener noreferrer" : undefined}
+                  className="relative block min-w-0 flex-[0_0_100%]"
+                >
+                  {SlideContent}
+                </a>
+              );
+            }
+
+            // Nếu banner có link nội bộ, bọc toàn bộ slide bằng thẻ Link
+            if (internalHref) {
               return (
                 <Link
                   key={banner.id}
-                  href={bannerHref}
+                  href={internalHref}
                   target={banner.open_in_new_tab && banner.target_type !== "ARTICLE" ? "_blank" : undefined}
+                  rel={
+                    banner.open_in_new_tab && banner.target_type !== "ARTICLE"
+                      ? "noopener noreferrer"
+                      : undefined
+                  }
                   className="relative block min-w-0 flex-[0_0_100%]"
                 >
                   {SlideContent}
@@ -141,6 +163,7 @@ export function HeroSlider({ banners }: HeroSliderProps) {
       {banners.length > 1 && (
         <>
           <button
+            type="button"
             onClick={scrollPrev}
             disabled={prevBtnDisabled}
             className="absolute top-1/2 left-5 z-10 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 bg-slate-950/35 text-white backdrop-blur-sm transition-colors duration-150 hover:bg-slate-950/60 disabled:pointer-events-none disabled:opacity-30 sm:flex"
@@ -149,6 +172,7 @@ export function HeroSlider({ banners }: HeroSliderProps) {
             <ChevronLeft size={22} aria-hidden="true" />
           </button>
           <button
+            type="button"
             onClick={scrollNext}
             disabled={nextBtnDisabled}
             className="absolute top-1/2 right-5 z-10 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 bg-slate-950/35 text-white backdrop-blur-sm transition-colors duration-150 hover:bg-slate-950/60 disabled:pointer-events-none disabled:opacity-30 sm:flex"
@@ -164,6 +188,7 @@ export function HeroSlider({ banners }: HeroSliderProps) {
         <div className="absolute bottom-1 left-1/2 z-10 flex -translate-x-1/2 gap-0.5">
           {scrollSnaps.map((_, index) => (
             <button
+              type="button"
               key={index}
               onClick={() => scrollTo(index)}
               className="flex size-11 items-center justify-center rounded-full"

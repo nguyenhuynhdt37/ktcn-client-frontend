@@ -1,7 +1,12 @@
+import { httpClient } from "@/shared/api/httpClient";
 import { env } from "@/shared/config/env";
 import type { ProgramDetail, ProgramSummary } from "../types/program.types";
 
-const API_BASE = `${env.NEXT_PUBLIC_API_URL}/api/v1/portal/programs`;
+const apiBaseOrigin =
+  (typeof window === "undefined" ? process.env.API_URL : null) ||
+  env.NEXT_PUBLIC_API_URL ||
+  "http://localhost:8000";
+const API_BASE = `${apiBaseOrigin.replace(/\/$/, "")}/api/v1/portal/programs`;
 
 export const programService = {
   async getAll(locale: string, degreeLevel?: string): Promise<ProgramSummary[]> {
@@ -18,16 +23,11 @@ export const programService = {
     }
   },
 
-  async getDetail(slug: string, locale: string): Promise<ProgramDetail | null> {
-    try {
-      const response = await fetch(
-        `${API_BASE}/${encodeURIComponent(slug)}?lang=${encodeURIComponent(locale)}`,
-        { next: { revalidate: 300 } },
-      );
-      if (!response.ok) return null;
-      return (await response.json()) as ProgramDetail;
-    } catch {
-      return null;
-    }
+  getDetail(slug: string, locale: string): Promise<ProgramDetail | null> {
+    return httpClient.get<ProgramDetail>(`/api/v1/portal/programs/${encodeURIComponent(slug)}`, {
+      params: { lang: locale },
+      revalidate: 300,
+      throwOnTemporaryFailure: true,
+    });
   },
 };

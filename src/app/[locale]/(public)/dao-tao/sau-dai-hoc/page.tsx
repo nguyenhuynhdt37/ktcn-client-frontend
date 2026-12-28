@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     title: isEn ? "Postgraduate education" : "Đào tạo sau đại học",
     description: isEn
       ? "Postgraduate programmes and curriculum records at the College of Engineering and Technology, Vinh University."
-      : "Chương trình đào tạo sau đại học và hồ sơ khung chương trình tại Trường Kỹ thuật và Công nghệ, Đại học Vinh.",
+      : "Chương trình đào tạo sau đại học và hồ sơ khung chương trình tại Trường Kỹ thuật và Công nghệ, Trường Đại học Vinh.",
     slug: isEn ? "academics/postgraduate" : "dao-tao/sau-dai-hoc",
     locale,
     image: "/images/about/activity_predator.jpg",
@@ -96,7 +96,7 @@ export default async function PostgraduatePage({ params }: PageProps) {
         />
       </div>
 
-      <main className="site-container pt-5 pb-20 sm:pt-8">
+      <div className="site-container pt-5 pb-20 sm:pt-8">
         <div className="mb-8 max-w-3xl">
           <p className="text-brand-darkred text-xs font-bold uppercase">
             {isEn ? "Programme catalogue" : "Danh mục chương trình"}
@@ -165,7 +165,7 @@ export default async function PostgraduatePage({ params }: PageProps) {
             </h2>
           </div>
         )}
-      </main>
+      </div>
     </div>
   );
 }

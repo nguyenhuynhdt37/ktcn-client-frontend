@@ -4,7 +4,7 @@ import type { Metadata, Viewport } from "next";
 export const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://ktcn.itup.io.vn";
 
 export const SEO_CONFIG = {
-  applicationName: "Cổng thông tin Trường Kỹ thuật và Công nghệ - Đại học Vinh",
+  applicationName: "Cổng thông tin Trường Kỹ thuật và Công nghệ - Trường Đại học Vinh",
   themeColor: "#0f2950", // Navy Blue color matching the school identity
   colorScheme: "light" as const,
   defaultKeywords: [
@@ -25,7 +25,7 @@ export const SEO_CONFIG = {
     { name: "CLB ITUP", url: "https://www.facebook.com/itup.binhdanhocvuso.dhv/" }
   ],
   creator: "CLB ITUP",
-  publisher: "Trường Kỹ thuật và Công nghệ - Đại học Vinh",
+  publisher: "Trường Kỹ thuật và Công nghệ - Trường Đại học Vinh",
   googleVerification: "Siki4bEf5Hnv5qu8KHanq-b7bTQE_9U0lPMj2sOddbs",
   fallbackOgImage: `${BASE_URL}/images/logo.png`, // Fallback to official logo if no post image exists
 };
@@ -39,6 +39,18 @@ export const defaultViewport: Viewport = {
   maximumScale: 5,
 };
 
+interface RobotsConfig {
+  index: boolean;
+  follow: boolean;
+  googleBot: {
+    index: boolean;
+    follow: boolean;
+    "max-video-preview": number;
+    "max-image-preview": "large" | "standard" | "none";
+    "max-snippet": number;
+  };
+}
+
 interface MetadataOptions {
   title: string;
   description: string;
@@ -51,7 +63,16 @@ interface MetadataOptions {
   modifiedTime?: string;
   authors?: string[];
   alternatesLanguages?: { [key: string]: string }; // Map language code to localized slug
-  robots?: string | string[] | any; // Custom robots settings
+  robots?: string | string[] | RobotsConfig; // Custom robots settings
+}
+
+/** Append the site name once; titles that already name the college are left as they are. */
+function withSiteName(title: string, isEn: boolean): string {
+  const names = isEn
+    ? ["CET VinhUni", "College of Engineering and Technology"]
+    : ["Trường Kỹ thuật và Công nghệ"];
+  const lower = title.toLowerCase();
+  return names.some((name) => lower.includes(name.toLowerCase())) ? title : `${title} | ${names[0]}`;
 }
 
 // 2. Main Metadata Constructor function
@@ -62,12 +83,10 @@ export function constructMetadata(options: MetadataOptions): Metadata {
 
   // Format Title
   const siteName = isEn 
-    ? "SET VinhUni - College of Engineering and Technology" 
-    : "Trường Kỹ thuật và Công nghệ - Đại học Vinh";
+    ? "CET VinhUni - College of Engineering and Technology" 
+    : "Trường Kỹ thuật và Công nghệ - Trường Đại học Vinh";
   
-  const titleFormatted = options.slug 
-    ? `${options.title} | ${isEn ? "SET VinhUni" : "Trường Kỹ thuật và Công nghệ"}`
-    : options.title;
+  const titleFormatted = withSiteName(options.title, isEn);
 
   const description = options.description;
   
@@ -105,7 +124,7 @@ export function constructMetadata(options: MetadataOptions): Metadata {
   }
 
   // Dynamically resolve robots settings
-  let robotsConfig = {
+  let robotsConfig: RobotsConfig = {
     index: true,
     follow: true,
     googleBot: {
@@ -152,9 +171,10 @@ export function constructMetadata(options: MetadataOptions): Metadata {
   }
 
   return {
+    // `absolute`: the parent layout's template must not append the site name again
     title: {
-      default: titleFormatted,
-      template: `%s | ${isEn ? "SET VinhUni" : "Trường Kỹ thuật và Công nghệ - Đại học Vinh"}`,
+      absolute: titleFormatted,
+      template: `%s | ${isEn ? "CET VinhUni" : "Trường Kỹ thuật và Công nghệ - Trường Đại học Vinh"}`,
     },
     description: description,
     keywords: keywords,
@@ -202,14 +222,14 @@ export function constructMetadata(options: MetadataOptions): Metadata {
     },
     icons: {
       icon: [
-        { url: "/favicon.ico", sizes: "any" },
-        { url: "/images/logo-32.png", sizes: "32x32", type: "image/png" },
-        { url: "/images/logo-192.png", sizes: "192x192", type: "image/png" },
-        { url: "/images/logo-512.png", sizes: "512x512", type: "image/png" },
+        { url: "/favicon.ico?v=2", sizes: "any" },
+        { url: "/images/logo-32.png?v=2", sizes: "32x32", type: "image/png" },
+        { url: "/images/logo-192.png?v=2", sizes: "192x192", type: "image/png" },
+        { url: "/images/logo-512.png?v=2", sizes: "512x512", type: "image/png" },
       ],
-      shortcut: ["/favicon.ico"],
+      shortcut: ["/favicon.ico?v=2"],
       apple: [
-        { url: "/images/logo-180.png", sizes: "180x180", type: "image/png" },
+        { url: "/images/logo-180.png?v=2", sizes: "180x180", type: "image/png" },
       ],
     },
   };
@@ -224,10 +244,10 @@ export function buildWebSiteSchema(locale: string = "vi") {
     "@context": "https://schema.org",
     "@type": "WebSite",
     "@id": `${BASE_URL}/${locale}#website`,
-    "name": isEn ? "College of Engineering and Technology - Vinh University" : "Trường Kỹ thuật và Công nghệ - Đại học Vinh",
+    "name": isEn ? "College of Engineering and Technology - Vinh University" : "Trường Kỹ thuật và Công nghệ - Trường Đại học Vinh",
     "alternateName": isEn 
-      ? ["SET VinhUni", "College of Engineering and Technology"]
-      : ["Trường Kỹ thuật và Công nghệ - Đại học Vinh", "Trường Kỹ thuật và Công nghệ", "SET VinhUni"],
+      ? ["CET VinhUni", "College of Engineering and Technology"]
+      : ["Trường Kỹ thuật và Công nghệ - Trường Đại học Vinh", "Trường Kỹ thuật và Công nghệ", "CET VinhUni"],
     "url": BASE_URL,
     "potentialAction": {
       "@type": "SearchAction",
@@ -247,8 +267,8 @@ export function buildOrganizationSchema(locale: string = "vi") {
     "@context": "https://schema.org",
     "@type": "EducationalOrganization",
     "@id": `${BASE_URL}/${locale}#organization`,
-    "name": isEn ? "College of Engineering and Technology - Vinh University" : "Trường Kỹ thuật và Công nghệ - Đại học Vinh",
-    "alternateName": ["SET VinhUni", "Trường Kỹ thuật và Công nghệ", "Viện Kỹ thuật và Công nghệ Đại học Vinh"],
+    "name": isEn ? "College of Engineering and Technology - Vinh University" : "Trường Kỹ thuật và Công nghệ - Trường Đại học Vinh",
+    "alternateName": ["CET VinhUni", "Trường Kỹ thuật và Công nghệ", "Viện Kỹ thuật và Công nghệ Trường Đại học Vinh"],
     "url": `${BASE_URL}/${locale}`,
     "logo": {
       "@type": "ImageObject",
@@ -266,7 +286,7 @@ export function buildOrganizationSchema(locale: string = "vi") {
       "addressCountry": "VN"
     },
     "telephone": "0238 3855 452",
-    "email": "vienktcn@vinhuni.edu.vn",
+    "email": "cet@vinhuni.edu.vn",
     "sameAs": [
       "https://www.facebook.com/itup.binhdanhocvuso.dhv/",
       "https://vinhuni.edu.vn"
@@ -329,7 +349,7 @@ export function buildArticleSchema(options: ArticleSchemaOptions) {
     },
     "publisher": {
       "@type": "EducationalOrganization",
-      "name": options.locale === "en" ? "College of Engineering and Technology - Vinh University" : "Trường Kỹ thuật và Công nghệ - Đại học Vinh",
+      "name": options.locale === "en" ? "College of Engineering and Technology - Vinh University" : "Trường Kỹ thuật và Công nghệ - Trường Đại học Vinh",
       "logo": {
         "@type": "ImageObject",
         "url": `${BASE_URL}/images/logo.png`
@@ -366,7 +386,7 @@ export function buildPersonSchema(options: PersonSchemaOptions) {
     "jobTitle": options.jobTitle || "Giảng viên",
     "worksFor": {
       "@type": "EducationalOrganization",
-      "name": options.worksFor || (options.locale === "en" ? "College of Engineering and Technology - Vinh University" : "Trường Kỹ thuật và Công nghệ - Đại học Vinh")
+      "name": options.worksFor || (options.locale === "en" ? "College of Engineering and Technology - Vinh University" : "Trường Kỹ thuật và Công nghệ - Trường Đại học Vinh")
     },
     "email": options.email || undefined,
     "telephone": options.telephone || undefined,
@@ -393,7 +413,7 @@ export function buildCourseSchema(options: CourseSchemaOptions) {
     "description": options.description,
     "provider": {
       "@type": "EducationalOrganization",
-      "name": options.provider || (options.locale === "en" ? "College of Engineering and Technology - Vinh University" : "Trường Kỹ thuật và Công nghệ - Đại học Vinh"),
+      "name": options.provider || (options.locale === "en" ? "College of Engineering and Technology - Vinh University" : "Trường Kỹ thuật và Công nghệ - Trường Đại học Vinh"),
       "url": `${BASE_URL}/${options.locale}`
     },
     "courseCode": options.courseCode || undefined

@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "../styles/fonts.css";
 @import "../styles/variables.css";
 @import "../styles/animations.css";
 @import "../styles/rich-text.css";
@@ -102,6 +103,13 @@ body {
 
 html {
   overflow-x: clip;
+}
+
+/* Streamed HTML can arrive mid-menu. Paint the chrome as a complete row. */
+@supports selector(:has(*)) {
+  [data-streamed-chrome]:not(:has([data-stream-complete])) {
+    visibility: hidden;
+  }
 }
 
 ::selection {

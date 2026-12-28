@@ -1,36 +1,19 @@
 import { Suspense } from "react";
 import { unstable_noStore as noStore } from "next/cache";
+import { headers } from "next/headers";
 import Script from "next/script";
 import type { Metadata, Viewport } from "next";
 import { constructMetadata, defaultViewport, buildOrganizationSchema, buildWebSiteSchema } from "@/shared/lib/seo";
-import Image from "next/image";
-import { Inter, Manrope, JetBrains_Mono } from "next/font/google";
+import { serializeJsonLd } from "@/shared/lib/security";
+import { FontPreloads } from "@/shared/components/layout/font-preloads";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { RootProviders } from "@/shared/providers/root-providers";
 import { FireworksCelebrate } from "@/shared/components/FireworksCelebrate";
-import { FloatingMessenger } from "@/shared/components/layout/FloatingMessenger";
+import { ChatWidget } from "@/features/chatbot";
 import "../globals.css";
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin", "vietnamese"],
-  weight: ["300", "400", "500", "600", "700"],
-});
-
-const manrope = Manrope({
-  variable: "--font-heading",
-  subsets: ["latin", "vietnamese"],
-  weight: ["400", "500", "600", "700", "800"],
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-mono",
-  subsets: ["latin", "vietnamese"],
-  weight: ["400", "500", "600", "700"],
-});
 
 // Sinh static params cho locales
 export function generateStaticParams() {
@@ -49,11 +32,11 @@ export async function generateMetadata({
   const isEn = locale === "en";
 
   const title = isEn
-    ? "SET VinhUni - College of Engineering and Technology"
-    : "Trường Kỹ thuật và Công nghệ - Đại học Vinh";
+    ? "CET VinhUni - College of Engineering and Technology"
+    : "Trường Kỹ thuật và Công nghệ - Trường Đại học Vinh";
   const description = isEn
-    ? "Welcome to the School of Engineering and Technology - Vinh University. A prestigious center for high-quality education and research in IT, Automation, and Engineering."
-    : "Trường Kỹ thuật và Công nghệ - Đại học Vinh. Nơi đào tạo kỹ sư, cử nhân chất lượng cao các ngành Công nghệ thông tin, Điện tử, Tự động hóa, Ô tô và Công nghệ nhiệt.";
+    ? "Welcome to the College of Engineering and Technology - Vinh University. A prestigious center for high-quality education and research in IT, Automation, and Engineering."
+    : "Trường Kỹ thuật và Công nghệ - Trường Đại học Vinh. Nơi đào tạo kỹ sư, cử nhân chất lượng cao các ngành Công nghệ thông tin, Điện tử, Tự động hóa, Ô tô và Công nghệ nhiệt.";
 
   return constructMetadata({
     title,
@@ -65,11 +48,28 @@ export async function generateMetadata({
 import { TopBar } from "@/shared/components/layout/top-bar";
 import { Header } from "@/shared/components/layout/header";
 import { Footer } from "@/shared/components/layout/footer";
-import { menuService } from "@/features/menu";
-import { languageService } from "@/features/language";
-import { articleService } from "@/features/article";
-import { PushNotificationManager } from "@/features/notification";
+import { menuService } from "@/features/menu/services/menuService";
+import type { PortalMenuItemTreeNode } from "@/features/menu/types/menu.types";
+import { syncDepartmentMenuColumns } from "@/features/menu/utils/sync-department-menu";
+import { departmentService } from "@/features/department/services/departmentService";
+import { categoryService } from "@/features/category/services/categoryService";
+import type { FooterDynamicData } from "@/features/setting/components/FooterContent";
+import { languageService } from "@/features/language/services/languageService";
+import type { Language } from "@/features/language/types/language.types";
+import { articleService } from "@/features/article/services/articleService";
+import type { PortalArticleListResponse } from "@/features/article/types/article.types";
+import { settingService } from "@/features/setting/services/settingService";
+import type { SiteSettings } from "@/features/setting/types/setting.types";
+import { PushNotificationManager } from "@/features/notification/components/PushNotificationManager";
+import { HideBrokenImages } from "@/shared/components/layout/HideBrokenImages";
 import { MaintenanceHandler } from "@/shared/components/layout/MaintenanceHandler";
+import { CetHeader } from "@/features/cet/components/CetHeader";
+import { CetFooter } from "@/features/cet/components/CetFooter";
+import { CetTheme } from "@/features/cet/components/CetTheme";
+import { HolidayEffectsGate } from "@/features/setting/components/holiday/HolidayEffectsGate";
+import type { PortalDepartment } from "@/features/department/types/department.types";
+import { getPublishedChrome } from "@/features/chrome/service";
+import { buildFooterNavigationColumns } from "@/features/setting/utils/layout-data";
 
 // Helper chuyển tiếng Việt có dấu thành không dấu, thay khoảng trắng bằng gạch ngang
 function toSlug(str: string): string {
@@ -84,7 +84,10 @@ function toSlug(str: string): string {
     .replace(/-+/g, "-"); // remove duplicate -
 }
 
-function resolveMenuTreeSlugs(items: any[], articles: any[]) {
+function resolveMenuTreeSlugs(
+  items: PortalMenuItemTreeNode[],
+  articles: PortalArticleListResponse[],
+) {
   for (const item of items) {
     if (item.target_type === "ARTICLE" || item.target_type === "PAGE") {
       if (!item.target_info?.slug) {
@@ -118,15 +121,20 @@ export default async function RootLayout({
   params: Promise<{ locale: string }>;
 }) {
   noStore();
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   const { locale } = await params;
 
   // Kiểm tra xem locale có hợp lệ không
-  if (!routing.locales.includes(locale as any)) {
+  if (!routing.locales.includes(locale as (typeof routing.locales)[number])) {
     notFound();
   }
 
   // Cấu hình static rendering locale
   setRequestLocale(locale);
+
+  const publishedChromeRequest = process.env.FRONTEND_THEME === "cet-v2"
+    ? getPublishedChrome()
+    : Promise.resolve({ header: null, footer: null });
 
   // Load dictionary cho Client Components
   const messages = await getMessages();
@@ -134,24 +142,61 @@ export default async function RootLayout({
   // Load menu, languages và articles từ Server song song để tối ưu Core Web Vitals
   let headerMenu = null;
   let footerMenu = null;
-  let languages: any[] = [];
-  let articles: any[] = [];
+  let languages: Language[] = [];
+  let articles: PortalArticleListResponse[] = [];
+  let siteSettings: SiteSettings | null = null;
   let isMaintenance = false;
+  let footerDynamicData: FooterDynamicData | undefined;
+  let cetFaculties: PortalDepartment[] = [];
 
   try {
-    const [headerRes, footerRes, langRes, articlesData] = await Promise.all([
+    const [headerRes, footerRes, langRes, articlesData, facultiesRes, settingsRes, unitsRes, categoriesRes] = await Promise.all([
       menuService.getMenuTree("header").catch(() => null),
       menuService.getMenuTree("footer").catch(() => null),
       languageService.getLanguages().catch(() => []),
-      articleService.getLatestArticles({ page: 1, pageSize: 100 }).catch(() => null)
+      articleService.getLatestArticles({ page: 1, pageSize: 100 }).catch(() => null),
+      departmentService.getDepartments({ unit_type: "faculty", lang: locale }).catch(() => null),
+      settingService.getSiteSettings().catch(() => null),
+      departmentService.getDepartments({ lang: locale }).catch(() => null),
+      categoryService.getCategoryTree().catch(() => []),
     ]);
 
     headerMenu = headerRes;
     footerMenu = footerRes;
+    siteSettings = settingsRes;
+    cetFaculties = facultiesRes || [];
+    // Cột "Các khoa" ở footer luôn lấy tên/slug từ DB (đồng bộ với trang quản trị)
+    if (footerMenu?.items && facultiesRes?.length) {
+      footerMenu = {
+        ...footerMenu,
+        items: syncDepartmentMenuColumns(footerMenu.items, facultiesRes),
+      };
+    }
     languages = langRes || [];
     articles = articlesData?.items || [];
+    // Dữ liệu động cho các khối "Danh sách liên kết" lấy từ CSDL (khoa, danh mục, bài mới)
+    const dynamicLink = (label: string, href: string, unitType?: string) => ({
+      label_vi: label,
+      label_en: label,
+      href,
+      open_in_new_tab: false,
+      unit_type: unitType,
+    });
+    footerDynamicData = {
+      departments: (unitsRes || []).map((unit) =>
+        dynamicLink(
+          unit.name,
+          unit.unit_type === "faculty" ? `/khoa/${unit.slug}` : `/bo-mon/${unit.slug}`,
+          unit.unit_type,
+        ),
+      ),
+      categories: (categoriesRes || []).map((item) =>
+        dynamicLink(item.name, `/tin-tuc?category_slug=${item.slug}`),
+      ),
+      latest_articles: articles.slice(0, 20).map((item) => dynamicLink(item.title, `/tin-tuc/${item.slug}`)),
+    };
 
-    if (languages.length === 0 || !headerMenu) {
+    if (languages.length === 0 || (!headerMenu && process.env.FRONTEND_THEME !== "cet-v2")) {
       isMaintenance = true;
     }
   } catch (err) {
@@ -164,8 +209,9 @@ export default async function RootLayout({
     return (
       <html
         lang={locale}
-        className={`${inter.variable} ${manrope.variable} h-full antialiased`}
+        className="h-full antialiased"
       >
+        <head><FontPreloads /></head>
         <body className="h-full bg-slate-50 text-slate-800 flex flex-col justify-center items-center p-6">
           <MaintenanceHandler />
           <div className="max-w-md w-full text-center bg-white rounded-2xl shadow-xl border border-slate-100 p-8 md:p-12 transition-all duration-300 hover:shadow-2xl">
@@ -182,11 +228,11 @@ export default async function RootLayout({
             <p className="text-slate-500 text-sm leading-relaxed mb-8">
               {isEn
                 ? "The College of Engineering and Technology - Vinh University is currently undergoing scheduled upgrades to serve you better. We will be back online shortly. Thank you for your patience!"
-                : "Cổng thông tin Trường Kỹ thuật & Công nghệ - Đại học Vinh đang được bảo trì nâng cấp hệ thống. Vui lòng quay lại sau. Xin chân thành cảm ơn!"}
+                : "Cổng thông tin Trường Kỹ thuật & Công nghệ - Trường Đại học Vinh đang được bảo trì nâng cấp hệ thống. Vui lòng quay lại sau. Xin chân thành cảm ơn!"}
             </p>
 
             <div className="text-xs text-slate-400 border-t border-slate-100 pt-4 flex justify-between items-center">
-              <span>SET Vinh University</span>
+              <span>CET Vinh University</span>
               <a 
                 href={isEn ? "/vi" : "/en"} 
                 className="text-red-600 hover:text-red-700 font-semibold transition-colors"
@@ -207,6 +253,9 @@ export default async function RootLayout({
     resolveMenuTreeSlugs(footerMenu.items, articles);
   }
 
+  const publishedChrome = await publishedChromeRequest;
+  const footerNavigation = buildFooterNavigationColumns(footerMenu, locale);
+
   // Centralized Organization & WebSite JSON-LD Schemas
   const orgSchema = buildOrganizationSchema(locale);
   const webSiteSchema = buildWebSiteSchema(locale);
@@ -215,17 +264,20 @@ export default async function RootLayout({
     <html
       lang={locale}
       suppressHydrationWarning
-      className={`${inter.variable} ${manrope.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className="h-full antialiased"
     >
       <head suppressHydrationWarning>
+        <FontPreloads />
         {/* Google Analytics */}
         <Script
           async
+          nonce={nonce}
           src="https://www.googletagmanager.com/gtag/js?id=G-YNL3YLDM52"
-          strategy="afterInteractive"
+          strategy="lazyOnload"
         />
         <Script
           id="google-analytics"
+          nonce={nonce}
           strategy="afterInteractive"
           dangerouslySetInnerHTML={{
             __html: `
@@ -236,80 +288,61 @@ export default async function RootLayout({
             `,
           }}
         />
-        {/* Script to eliminate Chrome extension hydration mismatches caused by bis_skin_checked */}
-        <script
-          suppressHydrationWarning
-          id="remove-bis-skin-checked"
-          dangerouslySetInnerHTML={{
-            __html: `
-              (function() {
-                const removeBisSkinChecked = (node) => {
-                  if (node.nodeType === 1) {
-                    if (node.hasAttribute('bis_skin_checked')) {
-                      node.removeAttribute('bis_skin_checked');
-                    }
-                    const children = node.getElementsByTagName('*');
-                    for (let i = 0; i < children.length; i++) {
-                      if (children[i].hasAttribute('bis_skin_checked')) {
-                        children[i].removeAttribute('bis_skin_checked');
-                      }
-                    }
-                  }
-                };
-                const observer = new MutationObserver((mutations) => {
-                  mutations.forEach((mutation) => {
-                    if (mutation.type === 'childList') {
-                      mutation.addedNodes.forEach(removeBisSkinChecked);
-                    } else if (mutation.type === 'attributes' && mutation.attributeName === 'bis_skin_checked') {
-                      if (mutation.target.hasAttribute('bis_skin_checked')) {
-                        mutation.target.removeAttribute('bis_skin_checked');
-                      }
-                    }
-                  });
-                });
-                observer.observe(document.documentElement, {
-                  attributes: true,
-                  childList: true,
-                  subtree: true,
-                  attributeFilter: ['bis_skin_checked']
-                });
-              })();
-            `
-          }}
-        />
-
         {/* Injecting System-wide Schemas */}
         <script
           suppressHydrationWarning
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(orgSchema) }}
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(orgSchema) }}
         />
         <script
           suppressHydrationWarning
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(webSiteSchema) }}
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(webSiteSchema) }}
         />
       </head>
       <body suppressHydrationWarning className="min-h-full bg-background text-foreground flex flex-col">
 
         <NextIntlClientProvider messages={messages}>
           <RootProviders>
-            <Suspense fallback={null}>
-              <FireworksCelebrate />
-            </Suspense>
-            <TopBar initialLanguages={languages} />
-            <Header initialMenu={headerMenu} />
+            <HideBrokenImages />
+            {process.env.FRONTEND_THEME === "cet-v2" ? (
+              <CetTheme
+                locale={locale}
+                themePreset={siteSettings?.theme_preset}
+                customThemeColor={siteSettings?.custom_theme_color}
+                nonce={nonce}
+              >
+                <HolidayEffectsGate effect={siteSettings?.special_effect} locale={locale} />
+                <Suspense fallback={null}>
+                  <CetHeader menu={headerMenu} settings={siteSettings} locale={locale} layout={publishedChrome.header} />
+                </Suspense>
+                <main id="cet-main">{children}</main>
+                <CetFooter settings={siteSettings} departments={cetFaculties} navigation={footerNavigation} locale={locale} layout={publishedChrome.footer} />
+                <PushNotificationManager />
+                <ChatWidget />
+              </CetTheme>
+            ) : <>
+            {siteSettings?.special_effect ? (
+              <HolidayEffectsGate effect={siteSettings.special_effect} locale={locale} />
+            ) : (
+              <Suspense fallback={null}>
+                <FireworksCelebrate />
+              </Suspense>
+            )}
+            <TopBar initialLanguages={languages} settings={siteSettings} />
+            <Header initialMenu={headerMenu} settings={siteSettings} />
             <main className="flex-1 relative bg-gradient-to-b from-[#fcfdfd] via-[#f7faf8]/40 to-[#f6fbf8]/50 overflow-x-clip">
               {/* Page content layered in z-10 */}
-              <div className="relative z-10">{children}</div>
+              <div className="relative z-10 flow-root">{children}</div>
             </main>
-            <Footer initialMenu={footerMenu} />
+            <Footer initialMenu={footerMenu} settings={siteSettings} dynamicData={footerDynamicData} />
 
             {/* Quản lý đăng ký nhận Web Push Notification */}
             <PushNotificationManager />
 
             {/* Floating Messenger Button (Homepage Only) */}
-            <FloatingMessenger />
+            <ChatWidget />
+            </>}
           </RootProviders>
         </NextIntlClientProvider>
       </body>
