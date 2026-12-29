@@ -74,7 +74,6 @@ export function CetLeadership({
   const staffs = overview.staffs ?? [];
   const groups = groupLeaders(staffs, isEn);
   const showGroupTitles = groups.length > 1;
-  const orgTitle = isEn ? "Organisation" : "Cơ cấu tổ chức";
   const boardTitle = isEn ? "Board of Management" : "Ban Giám hiệu";
   const facultiesTitle = isEn ? "Faculties" : "Các khoa";
   const meetStaff = isEn ? "Meet our staff" : "Xem đội ngũ cán bộ";
@@ -92,8 +91,22 @@ export function CetLeadership({
 
   return (
     <>
-      <CetPageHeader title={orgTitle} crumbs={[{ label: orgTitle }]} locale={locale} />
+      <CetPageHeader title={department.name} crumbs={[{ label: department.name }]} locale={locale} />
       <div className={`${base.container} ${styles.orgPage}`}>
+        {statements.length > 0 && (
+          <section className={styles.orgSection} aria-labelledby="cet-mission-title">
+            <h2 className={base.sectionTitle} id="cet-mission-title">
+              {statements.map((item) => item.title).join(isEn ? " and " : " và ")}
+            </h2>
+            {statements.map((item) => (
+              <div className={styles.subBlock} id={item.id} key={item.id}>
+                <h3 className={styles.subTitle}>{item.title}</h3>
+                <div className="rich-text-content" dangerouslySetInnerHTML={{ __html: item.html }} />
+              </div>
+            ))}
+          </section>
+        )}
+
         <section className={styles.orgSection} aria-labelledby="cet-board-title">
           <h2 className={base.sectionTitle} id="cet-board-title">
             {boardTitle}
@@ -121,20 +134,6 @@ export function CetLeadership({
             </p>
           )}
         </section>
-
-        {statements.length > 0 && (
-          <section className={styles.orgSection} aria-labelledby="cet-mission-title">
-            <h2 className={base.sectionTitle} id="cet-mission-title">
-              {statements.map((item) => item.title).join(isEn ? " and " : " và ")}
-            </h2>
-            {statements.map((item) => (
-              <div className={styles.subBlock} id={item.id} key={item.id}>
-                <h3 className={styles.subTitle}>{item.title}</h3>
-                <div className="rich-text-content" dangerouslySetInnerHTML={{ __html: item.html }} />
-              </div>
-            ))}
-          </section>
-        )}
 
         {faculties.length > 0 && (
           <section

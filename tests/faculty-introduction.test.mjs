@@ -25,5 +25,7 @@ test("only the leadership page shows mission and vision", () => {
   const leadership = read("cet/components/CetLeadership.tsx");
   assert.match(leadership, /sanitizeRichHtml\(department\.mission/);
   assert.match(leadership, /sanitizeRichHtml\(department\.vision/);
+  assert.ok(leadership.indexOf('id="cet-mission-title"') < leadership.indexOf('id="cet-board-title"'));
+  assert.doesNotMatch(leadership, /Cơ cấu tổ chức/);
   assert.match(read("department/components/DepartmentRecord.tsx"), /isLeadership && <DepartmentMission/);
 });
