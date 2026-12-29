@@ -7,6 +7,7 @@ import { Breadcrumb } from "@/shared/components/ui/breadcrumb";
 import { PortalDepartment } from "../types/department.types";
 import { GraduationCap, Users, BookOpen, ArrowRight, Building2 } from "lucide-react";
 import { ConsultationCallout } from "@/features/consultation/components/ConsultationCallout";
+import { htmlToPlainText } from "@/shared/lib/html-text";
 
 interface FacultiesListProps {
   faculties: PortalDepartment[];
@@ -197,7 +198,7 @@ export function FacultiesList({ faculties, locale }: FacultiesListProps) {
                           </h3>
                           {faculty.description && (
                             <p className="text-xs sm:text-sm text-slate-500 leading-relaxed line-clamp-3 font-normal mt-3">
-                              {faculty.description}
+                              {htmlToPlainText(faculty.description)}
                             </p>
                           )}
                         </div>

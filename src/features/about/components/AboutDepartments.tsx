@@ -3,6 +3,7 @@ import { Link } from "@/i18n/routing";
 import { SafeImage } from "@/shared/components/ui/safe-image";
 import { Users, Phone, Mail, MapPin, ArrowRight } from "lucide-react";
 import { departmentService } from "@/features/department";
+import { htmlToPlainText } from "@/shared/lib/html-text";
 
 export async function AboutDepartments() {
   const locale = await getLocale();
@@ -80,7 +81,7 @@ export async function AboutDepartments() {
                       </h3>
                       {dept.description && (
                         <p className="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-3">
-                          {dept.description}
+                          {htmlToPlainText(dept.description)}
                         </p>
                       )}
                     </div>

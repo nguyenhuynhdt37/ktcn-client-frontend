@@ -6,14 +6,10 @@ import { serializeJsonLd } from "@/shared/lib/security";
 import { departmentService, DepartmentRecord } from "@/features/department";
 import { isCetTheme } from "@/features/cet/utils/theme";
 import { CetFaculty } from "@/features/cet/components/CetFaculty";
+import { htmlToPlainText } from "@/shared/lib/html-text";
 
 interface PageProps {
   params: Promise<{ locale: string; slug: string }>;
-}
-
-function stripHtml(html: string): string {
-  if (!html) return "";
-  return html.replace(/<[^>]*>/g, "").trim();
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -33,7 +29,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     : `Thông tin giới thiệu về ${department.name} tại Trường Kỹ thuật và Công nghệ - Trường Đại học Vinh.`;
 
   const rawDescription = department.seo_description || department.short_description || department.description || fallbackDescription;
-  const cleanDescription = stripHtml(rawDescription).slice(0, 160) || fallbackDescription;
+  const cleanDescription = htmlToPlainText(rawDescription).slice(0, 160) || fallbackDescription;
 
   return constructMetadata({
     title: department.seo_title || department.name,
@@ -69,7 +65,7 @@ export default async function FacultyOverviewPage({ params }: PageProps) {
     "@type": "EducationalOrganization",
     "@id": `${siteUrl}/${locale}/${isEn ? "faculties" : "khoa"}/${encodedSlug}#department`,
     name: department.name,
-    description: department.short_description || department.description || undefined,
+    description: htmlToPlainText(department.short_description || department.description).slice(0, 300) || undefined,
     email: department.email || undefined,
     telephone: department.phone || undefined,
     url: department.website || undefined,
