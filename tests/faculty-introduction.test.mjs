@@ -19,3 +19,11 @@ test("cards and search previews turn a formatted introduction into readable text
     assert.match(source, /htmlToPlainText\(/, file);
   }
 });
+
+test("only the leadership page shows mission and vision", () => {
+  const read = (file) => readFileSync(new URL(`../src/features/${file}`, import.meta.url), "utf8");
+  const leadership = read("cet/components/CetLeadership.tsx");
+  assert.match(leadership, /sanitizeRichHtml\(department\.mission/);
+  assert.match(leadership, /sanitizeRichHtml\(department\.vision/);
+  assert.match(read("department/components/DepartmentRecord.tsx"), /isLeadership && <DepartmentMission/);
+});

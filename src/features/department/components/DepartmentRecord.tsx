@@ -17,6 +17,7 @@ import { SafeImage } from "@/shared/components/ui/safe-image";
 import { ArticleCard } from "@/features/article";
 import { StaffGrid } from "@/features/lecturer/components/StaffGrid";
 import { sanitizeRichHtml } from "@/shared/lib/security";
+import { DepartmentMission } from "./DepartmentMission";
 import { LeadershipGroups, isLeadershipUnit } from "./LeadershipGroups";
 import type { DepartmentOverview } from "../types/department.types";
 
@@ -160,6 +161,8 @@ export function DepartmentRecord({ overview, locale }: DepartmentRecordProps) {
             )}
           </section>
         )}
+
+        {isLeadership && <DepartmentMission department={department} isEn={isEn} />}
 
         {/* Section 3: Study Programs (Flat Style - No Shadow Cards) */}
         {programs.length > 0 && (

@@ -23,7 +23,7 @@ export function DepartmentMission({ department, isEn }: DepartmentMissionProps) 
                     <Target className="h-5 w-5" />
                   </div>
                   <h3 className="text-base sm:text-lg font-bold text-slate-900 uppercase tracking-wider">
-                    {isEn ? "Mission" : "Sứ mạng"}
+                    {isEn ? "Mission" : "Sứ mệnh"}
                   </h3>
                 </div>
                 <div 

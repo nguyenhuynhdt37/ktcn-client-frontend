@@ -734,6 +734,16 @@ div.articleBody a:hover {
 .facultySection {
   scroll-margin-top: calc(var(--cet-nav-h, 4.5rem) + 1rem);
 }
+.subBlock {
+  margin-top: 1.5rem;
+}
+.subTitle {
+  margin: 0 0 0.5rem;
+  color: var(--cet-ink);
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
 .programGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
