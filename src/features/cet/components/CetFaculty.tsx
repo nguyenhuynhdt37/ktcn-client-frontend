@@ -151,12 +151,7 @@ export function CetFaculty({ overview, locale }: { overview: DepartmentOverview;
 
   // Pick the first candidate with visible text: a CMS value like "<p>&nbsp;</p>" must not hide the fallback.
   const aboutHtml = sanitizeRichHtml(firstRichText([department.description, department.short_description]));
-  const missionHtml = sanitizeRichHtml(firstRichText([department.mission]));
-  const visionHtml = sanitizeRichHtml(firstRichText([department.vision]));
-  const hasAboutText = Boolean(htmlToPlainText(aboutHtml));
-  const hasMission = Boolean(htmlToPlainText(missionHtml));
-  const hasVision = Boolean(htmlToPlainText(visionHtml));
-  const hasAbout = hasAboutText || hasMission || hasVision;
+  const hasAbout = Boolean(htmlToPlainText(aboutHtml));
 
   const sections = facultySections(
     { description: hasAbout, programs: programs.length, articles: articles.length, staffs: staffs.length },
@@ -191,23 +186,11 @@ export function CetFaculty({ overview, locale }: { overview: DepartmentOverview;
                   {isEn ? "No introduction has been published yet." : "Chưa có thông tin giới thiệu."}
                 </p>
               )}
-              {hasAboutText && (
+              {hasAbout && (
                 <div
                   className="rich-text-content"
                   dangerouslySetInnerHTML={{ __html: aboutHtml }}
                 />
-              )}
-              {hasMission && (
-                <div className={styles.subBlock}>
-                  <h3 className={styles.subTitle}>{isEn ? "Mission" : "Sứ mệnh"}</h3>
-                  <div className="rich-text-content" dangerouslySetInnerHTML={{ __html: missionHtml }} />
-                </div>
-              )}
-              {hasVision && (
-                <div className={styles.subBlock}>
-                  <h3 className={styles.subTitle}>{isEn ? "Vision" : "Tầm nhìn"}</h3>
-                  <div className="rich-text-content" dangerouslySetInnerHTML={{ __html: visionHtml }} />
-                </div>
               )}
             </Section>
           )}

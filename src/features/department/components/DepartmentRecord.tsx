@@ -8,8 +8,6 @@ import {
   Users, 
   GraduationCap, 
   Building2, 
-  Compass, 
-  Target, 
   Clock3, 
   Newspaper, 
   ArrowRight
@@ -160,55 +158,6 @@ export function DepartmentRecord({ overview, locale }: DepartmentRecordProps) {
                 ))}
               </div>
             )}
-          </section>
-        )}
-
-        {/* Section 2: Mission & Vision (Flat Style - No Nested Cards) */}
-        {!isLeadership && (department.mission || department.vision) && (
-          <section id="vision" className="border-b border-slate-200 py-8 scroll-mt-24">
-            <p className="text-brand-darkred text-xs font-bold tracking-wide">
-              {isEn ? "Strategy & Direction" : "Chiến lược & Định hướng"}
-            </p>
-            <h2 className="mt-1 text-xl font-heading font-bold text-slate-950 mb-6">
-              {isEn ? "Mission & Vision" : "Sứ mạng & Tầm nhìn"}
-            </h2>
-            <div className="grid gap-10 md:grid-cols-2 md:divide-x md:divide-slate-100">
-              {/* Mission Column */}
-              {department.mission && (
-                <div className="bg-transparent p-0 space-y-4">
-                  <div className="flex items-center gap-3 border-b border-slate-200/60 pb-3">
-                    <div className="p-2 bg-brand-darkred/5 rounded-lg text-brand-darkred">
-                      <Target className="h-5 w-5" />
-                    </div>
-                    <h3 className="text-sm sm:text-base font-heading font-bold text-slate-900 tracking-wide">
-                      {isEn ? "Mission" : "Sứ mạng"}
-                    </h3>
-                  </div>
-                  <div 
-                    className="text-xs sm:text-sm leading-relaxed text-slate-600 rich-text-content text-left"
-                    dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(department.mission) }}
-                  />
-                </div>
-              )}
-
-              {/* Vision Column */}
-              {department.vision && (
-                <div className="bg-transparent p-0 space-y-4 md:pl-10">
-                  <div className="flex items-center gap-3 border-b border-slate-200/60 pb-3">
-                    <div className="p-2 bg-brand-blue/5 rounded-lg text-brand-blue">
-                      <Compass className="h-5 w-5" />
-                    </div>
-                    <h3 className="text-sm sm:text-base font-heading font-bold text-slate-900 tracking-wide">
-                      {isEn ? "Vision" : "Tầm nhìn"}
-                    </h3>
-                  </div>
-                  <div 
-                    className="text-xs sm:text-sm leading-relaxed text-slate-600 rich-text-content text-left"
-                    dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(department.vision) }}
-                  />
-                </div>
-              )}
-            </div>
           </section>
         )}
 
