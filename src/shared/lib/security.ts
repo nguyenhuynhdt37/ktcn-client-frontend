@@ -175,6 +175,23 @@ const SHARED_CMS_HTML_OPTIONS: sanitizeHtml.IOptions = {
   nestingLimit: 100,
 };
 
+/** Ảnh trong kho ảnh của trường; tên miền phải nằm trong `images.remotePatterns` của next.config. */
+const STORED_IMAGE_RE =
+  /^https:\/\/(?:[a-z0-9-]+\.)+(?:itup\.io\.vn|vinhuni\.edu\.vn)\/[a-z0-9-]+\/files\/[0-9a-f]{32}$/;
+
+/** Người soạn hay chèn ảnh gốc vài MB: đi qua bộ thu nhỏ của Next, HideBrokenImages lo khi thu nhỏ lỗi. */
+const shrinkStoredImage: sanitizeHtml.Transformer = (tagName, attribs) => ({
+  tagName,
+  attribs: STORED_IMAGE_RE.test(attribs.src ?? "")
+    ? { ...attribs, src: `/_next/image?url=${encodeURIComponent(attribs.src)}&w=1200&q=75` }
+    : attribs,
+});
+
+const RICH_HTML_OPTIONS: sanitizeHtml.IOptions = {
+  ...SHARED_CMS_HTML_OPTIONS,
+  transformTags: { ...SHARED_CMS_HTML_OPTIONS.transformTags, img: shrinkStoredImage },
+};
+
 /**
  * Sanitize at every raw HTML rendering boundary, including previews and SSR.
  *
@@ -185,7 +202,7 @@ export function sanitizeRichHtml(
   value: string | null | undefined,
   headingIds?: readonly (string | undefined)[],
 ): string {
-  if (!headingIds) return sanitizeHtml(value ?? "", SHARED_CMS_HTML_OPTIONS);
+  if (!headingIds) return sanitizeHtml(value ?? "", RICH_HTML_OPTIONS);
 
   let index = 0;
   const setAnchor: sanitizeHtml.Transformer = (tagName, attribs) => {
@@ -193,8 +210,8 @@ export function sanitizeRichHtml(
     return { tagName, attribs: id ? { ...attribs, id } : attribs };
   };
   return sanitizeHtml(value ?? "", {
-    ...SHARED_CMS_HTML_OPTIONS,
-    transformTags: { ...SHARED_CMS_HTML_OPTIONS.transformTags, h2: setAnchor, h3: setAnchor },
+    ...RICH_HTML_OPTIONS,
+    transformTags: { ...RICH_HTML_OPTIONS.transformTags, h2: setAnchor, h3: setAnchor },
   });
 }
 
