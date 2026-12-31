@@ -57,7 +57,7 @@ test('buildCspReportOnlyHeader includes nonce when provided and restricts danger
   assert.doesNotMatch(withNonce, /'unsafe-eval'/);
   assert.match(withNonce, /connect-src [^;]*https:\/\/api\.itup\.io\.vn/);
   assert.match(withNonce, /object-src 'none'/);
-  assert.match(withNonce, /frame-ancestors 'none'/);
+  assert.match(withNonce, /frame-ancestors 'self' http:\/\/cet\.vinhuni\.edu\.vn https:\/\/cet\.vinhuni\.edu\.vn$/);
 
   const fallback = buildCspReportOnlyHeader({ isDev: true });
   assert.match(fallback, /script-src 'self' 'unsafe-inline'/);
