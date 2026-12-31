@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback, type ComponentProps } from "react";
+import { useEffect, useRef, useState, useCallback, type ComponentProps } from "react";
 import Image from "next/image";
 import { Link } from "@/i18n/routing";
 import useEmblaCarousel from "embla-carousel-react";
@@ -12,15 +12,24 @@ import { safePortalHref } from "@/shared/lib/security";
 
 interface HeroSliderProps {
   banners: BannerResponse[];
+  /** Tỉ lệ khung ảnh theo nơi đặt */
+  frameClassName?: string;
+  sizes?: string;
 }
 
-export function HeroSlider({ banners }: HeroSliderProps) {
+export function HeroSlider({
+  banners,
+  frameClassName = "aspect-[16/9] md:aspect-[2.39/1]",
+  sizes = "(min-width: 1700px) 1360px, (min-width: 1024px) 80vw, 92vw",
+}: HeroSliderProps) {
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true, active: banners.length > 1 });
   const [prevBtnDisabled, setPrevBtnDisabled] = useState(true);
   const [nextBtnDisabled, setNextBtnDisabled] = useState(true);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [scrollSnaps, setScrollSnaps] = useState<number[]>([]);
   const locale = useLocale();
+  const isEn = locale === "en";
+  const paused = useRef(false);
 
   const scrollPrev = useCallback(() => emblaApi && emblaApi.scrollPrev(), [emblaApi]);
   const scrollNext = useCallback(() => emblaApi && emblaApi.scrollNext(), [emblaApi]);
@@ -61,7 +70,7 @@ export function HeroSlider({ banners }: HeroSliderProps) {
     if (!emblaApi) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const intervalId = setInterval(() => {
-      emblaApi.scrollNext();
+      if (!paused.current) emblaApi.scrollNext();
     }, 5000);
     return () => clearInterval(intervalId);
   }, [emblaApi]);
@@ -74,7 +83,12 @@ export function HeroSlider({ banners }: HeroSliderProps) {
   return (
     <section
       className="relative w-full overflow-hidden bg-slate-100"
-      aria-label={locale === "en" ? "Featured information" : "Thông tin nổi bật"}
+      aria-label={isEn ? "Featured information" : "Thông tin nổi bật"}
+      // Đang xem hoặc đang dùng bàn phím thì không tự chuyển ảnh
+      onMouseEnter={() => (paused.current = true)}
+      onMouseLeave={() => (paused.current = false)}
+      onFocus={(event) => (paused.current = event.target.matches(":focus-visible"))}
+      onBlur={() => (paused.current = false)}
     >
       <div className="overflow-hidden" ref={emblaRef}>
         <div className="flex">
@@ -82,19 +96,18 @@ export function HeroSlider({ banners }: HeroSliderProps) {
             const title = getLocalizedField<string>(banner, "title", locale);
 
             const SlideContent = (
-              <div className="relative aspect-[16/9] md:aspect-[2.39/1] w-full min-w-0 flex-[0_0_100%]">
+              <div className={`relative w-full ${frameClassName}`}>
                 <Image
                   src={banner.desktop_image_object_key}
                   alt={title}
                   fill
                   preload={index === 0}
-                  loading={index === 0 ? undefined : "lazy"}
+                  // Ảnh sau chỉ tải khi trình chiếu đã sẵn sàng, kịp trước lúc trượt tới
+                  loading={index === 0 ? undefined : scrollSnaps.length ? "eager" : "lazy"}
                   fetchPriority={index === 0 ? "high" : "auto"}
-                  sizes="(min-width: 1700px) 1360px, (min-width: 1024px) 80vw, 92vw"
+                  sizes={sizes}
                   className="object-cover"
                 />
-
-
               </div>
             );
 
@@ -121,6 +134,7 @@ export function HeroSlider({ banners }: HeroSliderProps) {
               return (
                 <a
                   key={banner.id}
+                  inert={index !== selectedIndex}
                   href={externalHref}
                   target={banner.open_in_new_tab ? "_blank" : undefined}
                   rel={banner.open_in_new_tab ? "noopener noreferrer" : undefined}
@@ -136,6 +150,7 @@ export function HeroSlider({ banners }: HeroSliderProps) {
               return (
                 <Link
                   key={banner.id}
+                  inert={index !== selectedIndex}
                   href={internalHref}
                   target={banner.open_in_new_tab && banner.target_type !== "ARTICLE" ? "_blank" : undefined}
                   rel={
@@ -151,7 +166,7 @@ export function HeroSlider({ banners }: HeroSliderProps) {
             }
 
             return (
-              <div key={banner.id} className="min-w-0 flex-[0_0_100%]">
+              <div key={banner.id} inert={index !== selectedIndex} className="min-w-0 flex-[0_0_100%]">
                 {SlideContent}
               </div>
             );
@@ -167,7 +182,7 @@ export function HeroSlider({ banners }: HeroSliderProps) {
             onClick={scrollPrev}
             disabled={prevBtnDisabled}
             className="absolute top-1/2 left-5 z-10 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 bg-slate-950/35 text-white backdrop-blur-sm transition-colors duration-150 hover:bg-slate-950/60 disabled:pointer-events-none disabled:opacity-30 sm:flex"
-            aria-label="Previous Slide"
+            aria-label={isEn ? "Previous image" : "Ảnh trước"}
           >
             <ChevronLeft size={22} aria-hidden="true" />
           </button>
@@ -176,7 +191,7 @@ export function HeroSlider({ banners }: HeroSliderProps) {
             onClick={scrollNext}
             disabled={nextBtnDisabled}
             className="absolute top-1/2 right-5 z-10 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/30 bg-slate-950/35 text-white backdrop-blur-sm transition-colors duration-150 hover:bg-slate-950/60 disabled:pointer-events-none disabled:opacity-30 sm:flex"
-            aria-label="Next Slide"
+            aria-label={isEn ? "Next image" : "Ảnh sau"}
           >
             <ChevronRight size={22} aria-hidden="true" />
           </button>
@@ -192,7 +207,7 @@ export function HeroSlider({ banners }: HeroSliderProps) {
               key={index}
               onClick={() => scrollTo(index)}
               className="flex size-11 items-center justify-center rounded-full"
-              aria-label={`Go to slide ${index + 1}`}
+              aria-label={isEn ? `Image ${index + 1}` : `Ảnh ${index + 1}`}
               aria-current={index === selectedIndex ? "true" : undefined}
             >
               <span

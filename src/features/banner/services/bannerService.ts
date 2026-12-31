@@ -1,4 +1,4 @@
-import { BannerResponse, BannerPosition } from "../types/banner.types";
+import type { BannerResponse, BannerPosition } from "../types/banner.types";
 import { httpClient } from "@/shared/api/httpClient";
 
 export const bannerService = {
@@ -10,7 +10,7 @@ export const bannerService = {
       params: {
         position,
       },
-      revalidate: 1800, // Cache 30 phút trên CDN/Server, tự động làm mới ở background
+      revalidate: 60, // Đổi ảnh trong admin hiện ra sau khoảng 1 phút
     });
     return data || [];
   },

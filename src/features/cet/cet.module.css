@@ -405,6 +405,15 @@
   align-items: center;
   padding-block: 4rem;
 }
+.heroContent {
+  min-width: 0;
+}
+.heroSlider {
+  margin-bottom: 1.5rem;
+  overflow: hidden;
+  border-radius: 8px;
+  box-shadow: 0 20px 40px #0003;
+}
 .heroContent h1 {
   font-size: clamp(1.4rem, 2.2vw, 1.65rem);
   font-weight: 700;
