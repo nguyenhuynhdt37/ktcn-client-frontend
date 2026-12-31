@@ -33,7 +33,7 @@ Trong Next.js 16, tệp [`src/proxy.ts`](../../src/proxy.ts) chịu trách nhi�
 2. **Tương thích ngược URL cũ**: Chuyển hướng các URL tin tức cũ sang định dạng mới:
    - `/tin-tuc` ➔ `/vi/tim-kiem` (Mã 301 Permanent Redirect)
    - `/tin-tuc/[slug]` ➔ `/vi/[slug]`
-3. **Bảo mật**: Gắn các HTTP Headers an ninh (`X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`).
+3. **Bảo mật**: Gắn các HTTP Headers an ninh (`Content-Security-Policy: frame-ancestors` (chỉ cho cet.vinhuni.edu.vn nhúng), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`).
 
 ---
 

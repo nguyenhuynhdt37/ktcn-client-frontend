@@ -240,6 +240,13 @@ export function safePortalHref(value?: string | null, fallback = "#"): string {
 }
 
 /**
+ * Trang của trường nhúng website này trong iframe. Trang đó đang chạy http nên cần cả hai giao thức.
+ * Không dùng X-Frame-Options vì header này không cho phép riêng một tên miền khác.
+ */
+export const FRAME_ANCESTORS =
+  "frame-ancestors 'self' http://cet.vinhuni.edu.vn https://cet.vinhuni.edu.vn";
+
+/**
  * Build a Content-Security-Policy-Report-Only header value.
  * Uses a per-request nonce when provided by proxy.ts, or falls back to source allowlists for static routes.
  */
@@ -296,6 +303,6 @@ export function buildCspReportOnlyHeader(options?: {
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
-    "frame-ancestors 'none'",
+    FRAME_ANCESTORS,
   ].join("; ");
 }

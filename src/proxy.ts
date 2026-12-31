@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import createMiddleware from "next-intl/middleware";
 import { routing } from "./i18n/routing";
-import { buildCspReportOnlyHeader } from "./shared/lib/security";
+import { buildCspReportOnlyHeader, FRAME_ANCESTORS } from "./shared/lib/security";
 import { parsePreviewOrigins } from "./features/chrome/preview-protocol";
 
 const intlMiddleware = createMiddleware(routing);
@@ -43,7 +43,7 @@ export function proxy(request: NextRequest) {
   const response = intlMiddleware(request);
 
   // 4. Thêm các headers bảo mật
-  response.headers.set("X-Frame-Options", "DENY");
+  response.headers.set("Content-Security-Policy", FRAME_ANCESTORS);
   response.headers.set("X-Content-Type-Options", "nosniff");
   response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
   response.headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");

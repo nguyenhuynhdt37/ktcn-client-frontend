@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
-import { buildCspReportOnlyHeader } from "./src/shared/lib/security";
+import { buildCspReportOnlyHeader, FRAME_ANCESTORS } from "./src/shared/lib/security";
 
 const withNextIntl = createNextIntlPlugin();
 
@@ -65,7 +65,7 @@ const nextConfig: NextConfig = {
       {
         source: "/((?!builder-preview/?$).*)",
         headers: [
-          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Content-Security-Policy", value: FRAME_ANCESTORS },
           { key: "Content-Security-Policy-Report-Only", value: buildCspReportOnlyHeader() },
         ],
       },
