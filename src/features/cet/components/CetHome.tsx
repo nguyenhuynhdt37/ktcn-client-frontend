@@ -18,6 +18,7 @@ import {
   Network,
   Users,
 } from "lucide-react";
+import { HeroSlider } from "@/features/banner/components/HeroSlider";
 import { SafeImage } from "@/shared/components/ui/safe-image";
 import { getLocalizedField, formatDate } from "@/features/article/utils/map-article";
 import { sentenceCaseTitle } from "../utils/inner";
@@ -50,7 +51,7 @@ const DEFAULT_SHORTCUTS: HomeShortcutItem[] = [
 
 export function CetHome({ data, locale }: { data: CetHomeData; locale: string }) {
   const isEn = locale === "en";
-  const { news, notices, programs, faculties, settings } = data;
+  const { news, notices, programs, faculties, settings, banners } = data;
   const empty = isEn ? "No content has been published yet." : "Chưa có nội dung được đăng tải.";
   const quickLinks = (settings?.home_shortcuts?.length ? settings.home_shortcuts : DEFAULT_SHORTCUTS).map(
     (item) => ({
@@ -84,6 +85,15 @@ export function CetHome({ data, locale }: { data: CetHomeData; locale: string })
         />
         <div className={`${styles.container} ${styles.heroGrid}`}>
           <div className={styles.heroContent}>
+            {banners.length > 0 && (
+              <div className={styles.heroSlider}>
+                <HeroSlider
+                  banners={banners}
+                  frameClassName="aspect-video"
+                  sizes="(min-width: 992px) 720px, 100vw"
+                />
+              </div>
+            )}
             <h1 id="cet-hero-title">
               {isEn
                 ? "Educating engineers and technologists for North Central Vietnam and beyond"
